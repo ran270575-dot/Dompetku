@@ -1842,15 +1842,40 @@
             }
         }
 
+        function normalizeLoadedState(raw) {
+            const base = {
+                transactions: [],
+                savings: [],
+                budgets: [],
+                investments: [],
+                notes: [],
+                products: [],
+                posOrders: [],
+                posCart: [],
+                todos: [],
+                habits: [],
+                activityLog: {}
+            };
+            const src = (raw && typeof raw === 'object') ? raw : {};
+            const merged = Object.assign({}, base, src);
+
+            ['transactions', 'savings', 'budgets', 'investments', 'notes', 'products', 'posOrders', 'posCart', 'todos', 'habits']
+                .forEach((k) => {
+                    if (!Array.isArray(merged[k])) merged[k] = [];
+                });
+
+            if (!merged.activityLog || typeof merged.activityLog !== 'object' || Array.isArray(merged.activityLog)) {
+                merged.activityLog = {};
+            }
+            return merged;
+        }
+
         function hasAnyStateData(s) {
-            if (!s || typeof s !== 'object') return false;
-            const keys = [
-                'transactions', 'savings', 'budgets', 'investments',
-                'notes', 'products', 'posOrders', 'todos', 'habits'
-            ];
-            const hasArrayItem = keys.some(k => Array.isArray(s[k]) && s[k].length > 0);
-            const hasActivity = s.activityLog && Object.keys(s.activityLog).length > 0;
-            return hasArrayItem || hasActivity;
+            const clean = normalizeLoadedState(s);
+            const listKeys = ['transactions', 'savings', 'budgets', 'investments', 'notes', 'products', 'posOrders', 'todos', 'habits'];
+            const hasItems = listKeys.some((k) => clean[k].length > 0);
+            const hasAct = Object.keys(clean.activityLog).length > 0;
+            return hasItems || hasAct;
         }
 
         function initFirebaseSync() {
@@ -1879,7 +1904,6 @@
 
             unsubscribeSync = docRef.onSnapshot((docSnap) => {
                 if (!docSnap.exists) {
-                    // Hanya buat dokumen di cloud jika data lokal memang sudah ada isinya
                     if (hasAnyStateData(state)) {
                         pushStateToCloudNow();
                     } else {
@@ -1889,25 +1913,22 @@
                 }
 
                 const remote = docSnap.data();
-                if (!remote || !remote.state) return;
+                if (!remote || !remote.state || typeof remote.state !== 'object') return;
                 if (remote.updatedBy === getDeviceId()) {
                     updateSyncBadge('Tersinkron', 'synced');
                     return;
                 }
 
-                // Cegah data lokal yang sudah ada tertimpa oleh data cloud yang kosong
-                if (!hasAnyStateData(remote.state) && hasAnyStateData(state)) {
+                const nextState = normalizeLoadedState(remote.state);
+
+                // Cegah data lokal yang sudah ada tertimpa oleh state cloud yang kosong
+                if (!hasAnyStateData(nextState) && hasAnyStateData(state)) {
                     updateSyncBadge('Tersinkron', 'synced');
                     return;
                 }
 
                 isApplyingRemoteState = true;
-                state = Object.assign({
-                    transactions: [], savings: [], budgets: [], investments: [], notes: [],
-                    products: [], posOrders: [], posCart: [], todos: [], habits: [], activityLog: {}
-                }, remote.state);
-                if (!state.activityLog || typeof state.activityLog !== 'object') state.activityLog = {};
-
+                state = nextState;
                 try {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
                 } catch (_) {}
@@ -1933,12 +1954,19 @@
         function pushStateToCloudNow() {
             const roomKey = getSyncRoomKey();
             if (!firestoreDb || !roomKey || isApplyingRemoteState) return;
+            if (!hasAnyStateData(state)) {
+                updateSyncBadge('Tersinkron', 'synced');
+                return;
+            }
+
             updateSyncBadge('Menyimpan...', 'syncing');
+            const cleanState = normalizeLoadedState(JSON.parse(JSON.stringify(state)));
+
             firestoreDb.collection('dompetku_rooms').doc(roomKey).set({
-                state: JSON.parse(JSON.stringify(state)),
+                state: cleanState,
                 updatedBy: getDeviceId(),
                 updatedAt: Date.now()
-            }, { merge: true }).then(() => {
+            }).then(() => {
                 updateSyncBadge('Tersinkron', 'synced');
             }).catch((err) => {
                 console.error(err);

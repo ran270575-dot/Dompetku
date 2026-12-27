@@ -1842,6 +1842,17 @@
             }
         }
 
+        function hasAnyStateData(s) {
+            if (!s || typeof s !== 'object') return false;
+            const keys = [
+                'transactions', 'savings', 'budgets', 'investments',
+                'notes', 'products', 'posOrders', 'todos', 'habits'
+            ];
+            const hasArrayItem = keys.some(k => Array.isArray(s[k]) && s[k].length > 0);
+            const hasActivity = s.activityLog && Object.keys(s.activityLog).length > 0;
+            return hasArrayItem || hasActivity;
+        }
+
         function initFirebaseSync() {
             const roomKey = getSyncRoomKey();
             if (!roomKey) {
@@ -1868,14 +1879,24 @@
 
             unsubscribeSync = docRef.onSnapshot((docSnap) => {
                 if (!docSnap.exists) {
-                    // Jika dokumen belum ada di cloud, unggah state lokal awal
-                    pushStateToCloudNow();
+                    // Hanya buat dokumen di cloud jika data lokal memang sudah ada isinya
+                    if (hasAnyStateData(state)) {
+                        pushStateToCloudNow();
+                    } else {
+                        updateSyncBadge('Siap Sync', 'synced');
+                    }
                     return;
                 }
+
                 const remote = docSnap.data();
                 if (!remote || !remote.state) return;
-                // Abaikan echo dari perangkat ini sendiri jika baru saja dikirim
                 if (remote.updatedBy === getDeviceId()) {
+                    updateSyncBadge('Tersinkron', 'synced');
+                    return;
+                }
+
+                // Cegah data lokal yang sudah ada tertimpa oleh data cloud yang kosong
+                if (!hasAnyStateData(remote.state) && hasAnyStateData(state)) {
                     updateSyncBadge('Tersinkron', 'synced');
                     return;
                 }

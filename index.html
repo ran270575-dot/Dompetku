@@ -367,6 +367,10 @@
                 </div>
 
                 <div class="flex items-center gap-2 shrink-0">
+                    <button id="syncStatusBtn" onclick="openSyncModal()" title="Pengaturan Sinkronisasi Cloud" class="py-2 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                        <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                        <span id="syncBtnLabel" class="hidden sm:inline">Sync</span>
+                    </button>
                     <button id="themeToggleBtn" onclick="toggleTheme()" title="Ganti Mode Terang / Gelap" class="p-2 w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 flex items-center justify-center transition-colors">
                         <i id="themeToggleIcon" class="fa-solid fa-moon text-sm"></i>
                     </button>
@@ -1624,6 +1628,44 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL SINKRONISASI FIREBASE ==================== -->
+    <div id="modalSync" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-xl border border-slate-100 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-slate-900">Sinkronisasi Antar Perangkat</h3>
+                    <p class="text-[11px] text-slate-400">Gunakan Kode Ruang yang sama di laptop &amp; HP</p>
+                </div>
+                <button onclick="closeModal('modalSync')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="handleSaveSyncKey(event)" class="p-5 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kode Ruang (Sync Key)</label>
+                    <input id="syncKeyInput" type="text" placeholder="Contoh: dompetku-budi-2026" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    <p class="text-[11px] text-slate-400 mt-1">Kosongkan lalu simpan jika ingin memakai mode lokal saja.</p>
+                </div>
+                <div class="flex items-center justify-between text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                    <span class="text-slate-500">Status Cloud</span>
+                    <strong id="syncModalStatusText" class="text-slate-700">Belum terhubung</strong>
+                </div>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="forcePushToCloud()" class="px-3.5 py-2.5 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold">
+                        Kirim Sekarang
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold shadow-sm">
+                        Simpan &amp; Hubungkan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
     <script>
         const STORAGE_KEY = 'dompetku_v2_data';
         const READER_SIZE_KEY = 'dompetku_reader_size';
@@ -1757,6 +1799,162 @@
             } catch (e) {
                 console.error(e);
             }
+        }
+
+        // ==================== SINKRONISASI CLOUD (FIREBASE FIRESTORE) ====================
+        const SYNC_KEY_STORAGE = 'dompetku_sync_room_key';
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyA3gmha4CqEoUAKalG93ChgNTsTlb34T-o",
+            authDomain: "dompetku-sync-4f061.firebaseapp.com",
+            databaseURL: "https://dompetku-sync-4f061-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "dompetku-sync-4f061",
+            storageBucket: "dompetku-sync-4f061.firebasestorage.app",
+            messagingSenderId: "488573061601",
+            appId: "1:488573061601:web:aac66f3de40a75c9bbeaa0",
+            measurementId: "G-LTCQY7V3TC"
+        };
+
+        let firestoreDb = null;
+        let unsubscribeSync = null;
+        let isApplyingRemoteState = false;
+        let cloudSyncTimer = null;
+
+        function getSyncRoomKey() {
+            try {
+                return (localStorage.getItem(SYNC_KEY_STORAGE) || '').trim();
+            } catch (_) {
+                return '';
+            }
+        }
+
+        function updateSyncBadge(modeText, stateType = 'idle') {
+            const dot = document.getElementById('syncDot');
+            const label = document.getElementById('syncBtnLabel');
+            const modalText = document.getElementById('syncModalStatusText');
+            if (label) label.textContent = modeText;
+            if (modalText) modalText.textContent = modeText;
+            if (dot) {
+                dot.className = 'w-2 h-2 rounded-full ' + (
+                    stateType === 'synced' ? 'bg-emerald-500' :
+                    stateType === 'syncing' ? 'bg-amber-400 animate-pulse' :
+                    stateType === 'error' ? 'bg-rose-500' : 'bg-slate-400'
+                );
+            }
+        }
+
+        function initFirebaseSync() {
+            const roomKey = getSyncRoomKey();
+            if (!roomKey) {
+                updateSyncBadge('Lokal', 'idle');
+                return;
+            }
+            if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith('ISI_')) {
+                updateSyncBadge('Atur Config', 'error');
+                return;
+            }
+
+            if (!firebase.apps.length) {
+                firebase.initializeApp(FIREBASE_CONFIG);
+            }
+            firestoreDb = firebase.firestore();
+
+            if (unsubscribeSync) {
+                unsubscribeSync();
+                unsubscribeSync = null;
+            }
+
+            const docRef = firestoreDb.collection('dompetku_rooms').doc(roomKey);
+            updateSyncBadge('Menghubungkan...', 'syncing');
+
+            unsubscribeSync = docRef.onSnapshot((docSnap) => {
+                if (!docSnap.exists) {
+                    // Jika dokumen belum ada di cloud, unggah state lokal awal
+                    pushStateToCloudNow();
+                    return;
+                }
+                const remote = docSnap.data();
+                if (!remote || !remote.state) return;
+                // Abaikan echo dari perangkat ini sendiri jika baru saja dikirim
+                if (remote.updatedBy === getDeviceId()) {
+                    updateSyncBadge('Tersinkron', 'synced');
+                    return;
+                }
+
+                isApplyingRemoteState = true;
+                state = Object.assign({
+                    transactions: [], savings: [], budgets: [], investments: [], notes: [],
+                    products: [], posOrders: [], posCart: [], todos: [], habits: [], activityLog: {}
+                }, remote.state);
+                if (!state.activityLog || typeof state.activityLog !== 'object') state.activityLog = {};
+
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (_) {}
+
+                renderAll();
+                isApplyingRemoteState = false;
+                updateSyncBadge('Tersinkron', 'synced');
+            }, (err) => {
+                console.error(err);
+                updateSyncBadge('Error Sync', 'error');
+            });
+        }
+
+        function getDeviceId() {
+            let id = localStorage.getItem('dompetku_device_id');
+            if (!id) {
+                id = 'dev_' + Math.random().toString(36).slice(2, 10);
+                localStorage.setItem('dompetku_device_id', id);
+            }
+            return id;
+        }
+
+        function pushStateToCloudNow() {
+            const roomKey = getSyncRoomKey();
+            if (!firestoreDb || !roomKey || isApplyingRemoteState) return;
+            updateSyncBadge('Menyimpan...', 'syncing');
+            firestoreDb.collection('dompetku_rooms').doc(roomKey).set({
+                state: JSON.parse(JSON.stringify(state)),
+                updatedBy: getDeviceId(),
+                updatedAt: Date.now()
+            }, { merge: true }).then(() => {
+                updateSyncBadge('Tersinkron', 'synced');
+            }).catch((err) => {
+                console.error(err);
+                updateSyncBadge('Error Sync', 'error');
+            });
+        }
+
+        // Bungkus saveState lama agar otomatis menjadwalkan kirim ke Firestore
+        const _originalSaveState = saveState;
+        saveState = function() {
+            _originalSaveState();
+            if (isApplyingRemoteState) return;
+            clearTimeout(cloudSyncTimer);
+            cloudSyncTimer = setTimeout(pushStateToCloudNow, 250);
+        };
+
+        function openSyncModal() {
+            document.getElementById('syncKeyInput').value = getSyncRoomKey();
+            openModal('modalSync');
+        }
+
+        function handleSaveSyncKey(e) {
+            e.preventDefault();
+            const val = (document.getElementById('syncKeyInput').value || '').trim();
+            try {
+                if (val) localStorage.setItem(SYNC_KEY_STORAGE, val);
+                else localStorage.removeItem(SYNC_KEY_STORAGE);
+            } catch (_) {}
+            closeModal('modalSync');
+            initFirebaseSync();
+            if (val) pushStateToCloudNow();
+            showToast(val ? `Terhubung ke ruang "${val}"` : 'Sinkronisasi cloud dimatikan');
+        }
+
+        function forcePushToCloud() {
+            pushStateToCloudNow();
+            showToast('Mengirim data ke cloud...', 'info');
         }
 
         function loadState() {
@@ -4309,6 +4507,7 @@
             heatmapYear = now.getFullYear();
             updateCategoryOptions();
             renderAll();
+            initFirebaseSync();
             checkBackupReminderOnLoad();
         }
 

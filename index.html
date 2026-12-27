@@ -1665,6 +1665,7 @@
     <!-- Firebase SDK (Compat) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
     <script>
         const STORAGE_KEY = 'dompetku_v2_data';
@@ -1819,6 +1820,23 @@
         let isApplyingRemoteState = false;
         let cloudSyncTimer = null;
         let hasInitialRemoteCheck = false;
+        let currentAuthUid = null;
+
+        function isValidRoomKey(roomKey) {
+            return typeof roomKey === 'string' && roomKey.length >= 6 && roomKey.length <= 80;
+        }
+
+        function ensureFirebaseAuth() {
+            const auth = firebase.auth();
+            if (auth.currentUser) {
+                currentAuthUid = auth.currentUser.uid;
+                return Promise.resolve(currentAuthUid);
+            }
+            return auth.signInAnonymously().then((cred) => {
+                currentAuthUid = cred.user ? cred.user.uid : null;
+                return currentAuthUid;
+            });
+        }
 
         function getSyncRoomKey() {
             try {
@@ -1899,6 +1917,11 @@
                 updateSyncBadge('Lokal', 'idle');
                 return;
             }
+            if (!isValidRoomKey(roomKey)) {
+                updateSyncBadge('ID 6-80 Kar', 'error');
+                showToast('Kode Ruang harus 6 sampai 80 karakter.', 'error');
+                return;
+            }
             if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith('ISI_')) {
                 updateSyncBadge('Atur Config', 'error');
                 return;
@@ -1914,71 +1937,80 @@
                 unsubscribeSync = null;
             }
             hasInitialRemoteCheck = false;
-
-            const docRef = firestoreDb.collection('dompetku_rooms').doc(roomKey);
             updateSyncBadge('Menghubungkan...', 'syncing');
 
-            unsubscribeSync = docRef.onSnapshot((docSnap) => {
-                if (!docSnap.exists) {
-                    hasInitialRemoteCheck = true;
-                    // Hanya buat dokumen baru jika data lokal benar-benar sudah ada isinya
-                    if (hasAnyStateData(state)) {
-                        pushStateToCloudNow();
-                    } else {
-                        updateSyncBadge('Siap Sync', 'synced');
+            ensureFirebaseAuth().then((uid) => {
+                if (!uid) {
+                    updateSyncBadge('Auth Gagal', 'error');
+                    return;
+                }
+                const docRef = firestoreDb.collection('dompetku_rooms').doc(roomKey);
+
+                unsubscribeSync = docRef.onSnapshot((docSnap) => {
+                    if (!docSnap.exists) {
+                        hasInitialRemoteCheck = true;
+                        if (hasAnyStateData(state)) {
+                            pushStateToCloudNow();
+                        } else {
+                            updateSyncBadge('Siap Sync', 'synced');
+                        }
+                        return;
                     }
-                    return;
-                }
 
-                const remote = docSnap.data();
-                if (!remote || !remote.state || typeof remote.state !== 'object') {
+                    const remote = docSnap.data();
+                    if (!remote || !remote.state || typeof remote.state !== 'object') {
+                        hasInitialRemoteCheck = true;
+                        return;
+                    }
+
+                    const isFirstLoad = !hasInitialRemoteCheck;
                     hasInitialRemoteCheck = true;
-                    return;
-                }
 
-                const isFirstLoad = !hasInitialRemoteCheck;
-                hasInitialRemoteCheck = true;
+                    if (!isFirstLoad && remote.updatedBy === getDeviceId()) {
+                        updateSyncBadge('Tersinkron', 'synced');
+                        return;
+                    }
 
-                // Abaikan echo dari perangkat sendiri setelah load awal
-                if (!isFirstLoad && remote.updatedBy === getDeviceId()) {
+                    const nextState = normalizeLoadedState(remote.state);
+                    const remoteHasData = hasAnyStateData(nextState);
+                    const localHasData = hasAnyStateData(state);
+
+                    if (!remoteHasData && localHasData) {
+                        updateSyncBadge('Tersinkron', 'synced');
+                        return;
+                    }
+                    if (!remoteHasData && !localHasData) {
+                        updateSyncBadge('Siap Sync', 'synced');
+                        return;
+                    }
+
+                    isApplyingRemoteState = true;
+                    state = nextState;
+                    try {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    } catch (_) {}
+
+                    renderAll();
+                    isApplyingRemoteState = false;
                     updateSyncBadge('Tersinkron', 'synced');
-                    return;
-                }
-
-                const nextState = normalizeLoadedState(remote.state);
-                const remoteHasData = hasAnyStateData(nextState);
-                const localHasData = hasAnyStateData(state);
-
-                // Jika di cloud tidak ada data tapi lokal punya data, jangan timpa lokal dengan kosong
-                if (!remoteHasData && localHasData) {
-                    updateSyncBadge('Tersinkron', 'synced');
-                    return;
-                }
-
-                // Jika ini load awal di perangkat/browser baru dan cloud punya data, selalu tarik data cloud
-                if (!remoteHasData && !localHasData) {
-                    updateSyncBadge('Siap Sync', 'synced');
-                    return;
-                }
-
-                isApplyingRemoteState = true;
-                state = nextState;
-                try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                } catch (_) {}
-
-                renderAll();
-                isApplyingRemoteState = false;
-                updateSyncBadge('Tersinkron', 'synced');
-            }, (err) => {
-                console.error('Firestore onSnapshot error:', err);
-                updateSyncBadge('Error Sync', 'error');
+                }, (err) => {
+                    console.error('Firestore onSnapshot error:', err);
+                    updateSyncBadge('Error Sync', 'error');
+                });
+            }).catch((err) => {
+                console.error('Firebase Auth error:', err);
+                updateSyncBadge('Auth Error', 'error');
+                showToast('Autentikasi cloud gagal. Aktifkan Anonymous Auth di Firebase.', 'error');
             });
         }
 
         function pushStateToCloudNow(forceManual = false) {
             const roomKey = getSyncRoomKey();
             if (!firestoreDb || !roomKey || isApplyingRemoteState) return;
+            if (!isValidRoomKey(roomKey)) {
+                updateSyncBadge('ID 6-80 Kar', 'error');
+                return;
+            }
             if (!hasInitialRemoteCheck && !forceManual) return;
 
             if (!hasAnyStateData(state)) {
@@ -1987,13 +2019,13 @@
             }
 
             const cleanState = normalizeLoadedState(JSON.parse(JSON.stringify(state)));
-            const payload = {
+            const basePayload = {
                 state: cleanState,
                 updatedBy: getDeviceId(),
                 updatedAt: Date.now()
             };
 
-            const byteSize = new Blob([JSON.stringify(payload)]).size;
+            const byteSize = new Blob([JSON.stringify(basePayload)]).size;
             if (byteSize > 950000) {
                 console.error('Dokumen Firestore terlalu besar:', byteSize);
                 updateSyncBadge('Data Terlalu Besar', 'error');
@@ -2003,10 +2035,25 @@
 
             updateSyncBadge('Menyimpan...', 'syncing');
 
-            firestoreDb.collection('dompetku_rooms').doc(roomKey).set(payload).then(() => {
+            ensureFirebaseAuth().then((uid) => {
+                if (!uid) throw new Error('Auth UID tidak tersedia');
+                const docRef = firestoreDb.collection('dompetku_rooms').doc(roomKey);
+
+                return docRef.get().then((snap) => {
+                    if (!snap.exists) {
+                        const createPayload = Object.assign({}, basePayload, {
+                            createdBy: uid,
+                            createdAt: Date.now()
+                        });
+                        return docRef.set(createPayload);
+                    }
+                    // Pertahankan createdBy & field lain yang sudah ada di dokumen lama
+                    return docRef.update(basePayload);
+                });
+            }).then(() => {
                 updateSyncBadge('Tersinkron', 'synced');
             }).catch((err) => {
-                console.error('Firestore set error:', err);
+                console.error('Firestore write error:', err);
                 updateSyncBadge('Error Sync', 'error');
                 showToast('Gagal menyimpan ke cloud. Cek Console (F12).', 'error');
             });
@@ -2029,6 +2076,10 @@
         function handleSaveSyncKey(e) {
             e.preventDefault();
             const val = (document.getElementById('syncKeyInput').value || '').trim();
+            if (val && !isValidRoomKey(val)) {
+                showToast('Kode Ruang harus antara 6 sampai 80 karakter.', 'error');
+                return;
+            }
             try {
                 if (val) localStorage.setItem(SYNC_KEY_STORAGE, val);
                 else localStorage.removeItem(SYNC_KEY_STORAGE);

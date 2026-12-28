@@ -1477,16 +1477,17 @@
             <form onsubmit="handleAddBudget(event)" class="p-5 space-y-3.5">
                 <input type="hidden" id="budEditId">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori Pengeluaran</label>
-                    <select id="budCategory" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl">
-                        <option value="Makanan & Minuman">Makanan &amp; Minuman</option>
-                        <option value="Transportasi">Transportasi</option>
-                        <option value="Belanja">Belanja</option>
-                        <option value="Tagihan & Utilitas">Tagihan &amp; Utilitas</option>
-                        <option value="Kesehatan">Kesehatan</option>
-                        <option value="Hiburan">Hiburan</option>
-                        <option value="Lainnya">Lainnya</option>
-                    </select>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori / Judul Budget</label>
+                    <input id="budCategory" type="text" list="budCategorySuggestions" required placeholder="Misal: Makanan, Kopi, Kuota, dll..." class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                    <datalist id="budCategorySuggestions">
+                        <option value="Makanan & Minuman"></option>
+                        <option value="Transportasi"></option>
+                        <option value="Belanja"></option>
+                        <option value="Tagihan & Utilitas"></option>
+                        <option value="Kesehatan"></option>
+                        <option value="Hiburan"></option>
+                        <option value="Lainnya"></option>
+                    </datalist>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Batas Anggaran Bulanan (Rp)</label>
@@ -1659,6 +1660,39 @@
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL KONFIRMASI HAPUS SEMUA DATA ==================== -->
+    <div id="modalResetAll" class="fixed inset-0 z-[75] hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl w-full max-w-sm shadow-xl border border-slate-100 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                        <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+                    </span>
+                    <h3 class="font-bold text-slate-900">Hapus Semua Data</h3>
+                </div>
+                <button type="button" onclick="closeModal('modalResetAll')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-3">
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    Semua data DompetKu (keuangan, tabungan, budget, investasi, POS, catatan, To-Do, habit, dan heatmap) akan dihapus secara permanen.
+                </p>
+                <p id="resetAllSyncHint" class="hidden text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                    Sinkronisasi Cloud aktif: penghapusan juga akan dikirim ke ruang cloud yang terhubung.
+                </p>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modalResetAll')" class="flex-1 py-2.5 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs sm:text-sm font-semibold transition-colors">
+                        Batal
+                    </button>
+                    <button type="button" onclick="executeResetAll()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs sm:text-sm font-bold shadow-sm transition-colors">
+                        Ya, Hapus Semua
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -2004,7 +2038,7 @@
             });
         }
 
-        function pushStateToCloudNow(forceManual = false) {
+        function pushStateToCloudNow(forceManual = false, allowEmpty = false) {
             const roomKey = getSyncRoomKey();
             if (!firestoreDb || !roomKey || isApplyingRemoteState) return;
             if (!isValidRoomKey(roomKey)) {
@@ -2013,7 +2047,7 @@
             }
             if (!hasInitialRemoteCheck && !forceManual) return;
 
-            if (!hasAnyStateData(state)) {
+            if (!allowEmpty && !hasAnyStateData(state)) {
                 updateSyncBadge('Tersinkron', 'synced');
                 return;
             }
@@ -2654,15 +2688,46 @@
         function updateCategoryOptions() {
             const type = document.getElementById('txType').value;
             const select = document.getElementById('txCategory');
-            const list = CATEGORIES[type] || ['Lainnya'];
-            select.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
+            let list = [];
+
+            if (type === 'expense') {
+                const customBudgets = state.budgets
+                    .map(b => String(b.category || '').trim())
+                    .filter(Boolean);
+                const defaults = CATEGORIES.expense || ['Lainnya'];
+                const seen = new Set();
+                list = [...customBudgets, ...defaults].filter(item => {
+                    const key = item.toLowerCase();
+                    if (seen.has(key)) return false;
+                    seen.add(key);
+                    return true;
+                });
+            } else if (type === 'saving') {
+                const customSavings = state.savings
+                    .map(s => String(s.name || '').trim())
+                    .filter(Boolean);
+                const seen = new Set();
+                list = (customSavings.length ? customSavings : (CATEGORIES.saving || ['Lainnya']))
+                    .filter(item => {
+                        const key = item.toLowerCase();
+                        if (seen.has(key)) return false;
+                        seen.add(key);
+                        return true;
+                    });
+            } else {
+                list = CATEGORIES[type] || ['Lainnya'];
+            }
+
+            select.innerHTML = list
+                .map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
+                .join('');
         }
 
         function handleAddTransaction(e) {
             e.preventDefault();
             const type = document.getElementById('txType').value;
             const amount = Number(document.getElementById('txAmount').value);
-            const category = document.getElementById('txCategory').value;
+            const category = document.getElementById('txCategory').value.trim();
             const date = document.getElementById('txDate').value || getTodayStr();
             const note = document.getElementById('txNote').value.trim();
 
@@ -2679,7 +2744,12 @@
             });
 
             if (type === 'saving' && state.savings.length > 0) {
-                state.savings[0].current = Number(state.savings[0].current || 0) + amount;
+                const targetSaving = state.savings.find(
+                    s => String(s.name || '').trim().toLowerCase() === category.toLowerCase()
+                );
+                if (targetSaving) {
+                    targetSaving.current = Number(targetSaving.current || 0) + amount;
+                }
             }
             if (type === 'investment' && state.investments.length > 0) {
                 state.investments[0].current = Number(state.investments[0].current || 0) + amount;
@@ -3081,12 +3151,13 @@
             const editIdEl = document.getElementById('budEditId');
             const titleEl = document.getElementById('budgetModalTitle');
             const btnEl = document.getElementById('budSubmitBtn');
+            const catEl = document.getElementById('budCategory');
 
             if (budgetId) {
                 const b = state.budgets.find(x => x.id === budgetId);
                 if (b) {
                     editIdEl.value = b.id;
-                    document.getElementById('budCategory').value = b.category || 'Makanan & Minuman';
+                    catEl.value = b.category || '';
                     document.getElementById('budLimit').value = b.limit || '';
                     titleEl.textContent = 'Edit Budget Kategori';
                     btnEl.textContent = 'Perbarui Budget';
@@ -3096,6 +3167,7 @@
             }
 
             editIdEl.value = '';
+            catEl.value = '';
             document.getElementById('budLimit').value = '';
             titleEl.textContent = 'Atur Budget Kategori';
             btnEl.textContent = 'Simpan Budget';
@@ -3104,8 +3176,10 @@
         function handleAddBudget(e) {
             e.preventDefault();
             const editId = document.getElementById('budEditId').value;
-            const category = document.getElementById('budCategory').value;
+            const category = document.getElementById('budCategory').value.trim();
             const limit = Number(document.getElementById('budLimit').value);
+
+            if (!category) return showToast('Masukkan kategori/judul budget', 'error');
 
             if (editId) {
                 const idx = state.budgets.findIndex(x => x.id === editId);
@@ -3134,7 +3208,10 @@
                 return;
             }
             grid.innerHTML = state.budgets.map(b => {
-                const spent = state.transactions.filter(t => t.type === 'expense' && t.category === b.category).reduce((s, t) => s + Number(t.amount || 0), 0);
+                const budCatKey = String(b.category || '').trim().toLowerCase();
+                const spent = state.transactions
+                    .filter(t => t.type === 'expense' && String(t.category || '').trim().toLowerCase() === budCatKey)
+                    .reduce((s, t) => s + Number(t.amount || 0), 0);
                 const pct = Math.min(100, Math.round((spent / Math.max(1, Number(b.limit || 1))) * 100));
                 return `<div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-3 flex flex-col justify-between">
                     <div class="space-y-3">
@@ -4610,9 +4687,31 @@
         }
 
         function confirmResetAll() {
-            if (!confirm('Hapus SEMUA data DompetKu (keuangan, POS, catatan, To-Do, habit, heatmap)?')) return;
+            const hint = document.getElementById('resetAllSyncHint');
+            if (hint) {
+                const syncActive = Boolean(getSyncRoomKey());
+                hint.classList.toggle('hidden', !syncActive);
+            }
+            openModal('modalResetAll');
+        }
+
+        function executeResetAll() {
+            clearTimeout(cloudSyncTimer);
             state = { transactions: [], savings: [], budgets: [], investments: [], notes: [], products: [], posOrders: [], posCart: [], todos: [], habits: [], activityLog: {} };
-            saveState();
+            try {
+                if (typeof _originalSaveState === 'function') {
+                    _originalSaveState();
+                } else {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                }
+            } catch (e) {
+                console.error(e);
+            }
+            if (typeof firestoreDb !== 'undefined' && firestoreDb && getSyncRoomKey()) {
+                pushStateToCloudNow(true, true);
+            }
+            closeModal('modalResetAll');
+            updateCategoryOptions();
             renderAll();
             showToast('Semua data berhasil dihapus');
         }

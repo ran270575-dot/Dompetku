@@ -2,7 +2,11 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="theme-color" content="#059669">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <title>DompetKu - Pencatatan Keuangan Pribadi &amp; Catatan</title>
 
     <!-- Google Fonts: Plus Jakarta Sans -->
@@ -34,6 +38,9 @@
     <!-- jsPDF & AutoTable CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" crossorigin="anonymous"></script>
+
+    <!-- Barcode Scanner CDN -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
 
     <!-- FontAwesome Icons CDN -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -120,6 +127,239 @@
             background-image:
                 linear-gradient(180deg, rgba(6, 11, 22, 0.28) 0%, rgba(8, 15, 30, 0.42) 55%, rgba(5, 9, 18, 0.62) 100%),
                 url('data:image/jpeg;base64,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');
+        }
+
+        /* ==================== FITUR BARU v2.0 ==================== */
+        .wallet-card { transition: all 0.2s ease; cursor: pointer; }
+        .wallet-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+        .wallet-card.active { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
+        .debt-progress { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+        .debt-progress-fill { height: 100%; background: linear-gradient(90deg, #10b981, #34d399); transition: width 0.3s ease; }
+        /* ==================== HABIT & MOOD TRACKER BARU ==================== */
+        .hm-check {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-size: 11px;
+        }
+        .hm-check:hover {
+            border-color: #10b981;
+            transform: scale(1.08);
+        }
+        .hm-check.checked {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-color: #059669;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);
+        }
+        .hm-sticky-col {
+            position: sticky;
+            left: 0;
+            z-index: 2;
+            background: #ffffff;
+        }
+        .mood-scale-btn {
+            transition: all 0.15s ease;
+            border: 1.5px solid #e2e8f0;
+            background: #f8fafc;
+        }
+        .mood-scale-btn:hover {
+            border-color: #6366f1;
+            transform: translateY(-2px);
+        }
+        .mood-scale-btn.selected {
+            border-color: #4f46e5;
+            background: #eef2ff;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+            transform: scale(1.04);
+        }
+        .hm-mood-cell {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            background: #f1f5f9;
+        }
+        .hm-mood-cell:hover {
+            transform: scale(1.15);
+            outline: 1.5px solid #6366f1;
+        }
+        html.dark .hm-check {
+            background: rgba(15, 23, 38, 0.7);
+            border-color: rgba(148, 163, 184, 0.35);
+        }
+        html.dark .hm-check.checked {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-color: #34d399;
+        }
+        html.dark .hm-sticky-col {
+            background: rgba(15, 23, 38, 0.96);
+        }
+        html.dark .mood-scale-btn {
+            background: rgba(15, 23, 38, 0.7);
+            border-color: rgba(148, 163, 184, 0.25);
+        }
+        html.dark .mood-scale-btn.selected {
+            background: rgba(79, 70, 229, 0.28);
+            border-color: #818cf8;
+        }
+        html.dark .hm-mood-cell {
+            background: rgba(30, 41, 59, 0.75);
+        }
+        .hm-mood-check {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-size: 11px;
+        }
+        .hm-mood-check:hover {
+            border-color: #6366f1;
+            transform: scale(1.08);
+        }
+        .hm-mood-check.checked {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            border-color: #4f46e5;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(99, 102, 241, 0.35);
+        }
+        html.dark .hm-mood-check {
+            background: rgba(15, 23, 38, 0.7);
+            border-color: rgba(148, 163, 184, 0.35);
+        }
+        html.dark .hm-mood-check.checked {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            border-color: #818cf8;
+        }
+
+        /* ==================== RESPONSIF & KOMPATIBILITAS APK / ALL DEVICE ==================== */
+        html, body {
+            min-height: 100dvh;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            overscroll-behavior-y: contain;
+        }
+        header.sticky {
+            padding-top: max(0.875rem, env(safe-area-inset-top));
+        }
+        .mobile-bottom-nav {
+            padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+            padding-left: max(0.75rem, env(safe-area-inset-left));
+            padding-right: max(0.75rem, env(safe-area-inset-right));
+        }
+        #mobileDrawerBackdrop {
+            transition: opacity 0.25s ease;
+        }
+        #mobileDrawerPanel {
+            transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        @media (max-width: 1023px) {
+            main {
+                padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important;
+            }
+            .fab-menu {
+                bottom: calc(148px + env(safe-area-inset-bottom));
+                right: 16px;
+            }
+            button[onclick="toggleFab()"] {
+                bottom: calc(78px + env(safe-area-inset-bottom)) !important;
+                right: 16px !important;
+            }
+        }
+        @media (max-width: 639px) {
+            input:not([type="checkbox"]):not([type="radio"]):not([type="date"]),
+            select,
+            textarea {
+                font-size: 16px !important;
+            }
+            .hm-check, .hm-mood-check, .hm-mood-cell {
+                width: 26px;
+                height: 26px;
+            }
+        }
+        .sidebar-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            width: 100%;
+            padding: 0.625rem 0.875rem;
+            border-radius: 0.75rem;
+            font-size: 0.84rem;
+            line-height: 1.25rem;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sidebar-nav-icon {
+            width: 1.75rem;
+            height: 1.75rem;
+            border-radius: 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            flex-shrink: 0;
+            background: rgba(241, 245, 249, 0.9);
+            color: #64748b;
+            transition: all 0.2s ease;
+        }
+        .nav-btn.bg-emerald-50 .sidebar-nav-icon {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+        }
+        html.dark .sidebar-nav-icon {
+            background: rgba(30, 41, 59, 0.75);
+            color: #94a3b8;
+        }
+        .subtask-item { transition: all 0.15s; }
+        .subtask-item:hover { background: #f8fafc; }
+        .mood-btn { transition: all 0.15s; font-size: 1.5rem; filter: grayscale(0.6); }
+        .mood-btn:hover, .mood-btn.selected { filter: grayscale(0); transform: scale(1.2); }
+        #barcodeScannerOverlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        #barcodeScannerOverlay.active { display: flex; }
+        #barcodeReader { width: 100%; max-width: 400px; border-radius: 16px; overflow: hidden; }
+        .receipt-preview { font-family: 'Courier New', monospace; background: white; color: #000; padding: 20px; max-width: 300px; margin: 0 auto; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+        .fab-menu { position: fixed; bottom: 90px; right: 24px; z-index: 40; display: flex; flex-direction: column; gap: 10px; opacity: 0; pointer-events: none; transform: translateY(20px); transition: all 0.25s ease; }
+        .fab-menu.active { opacity: 1; pointer-events: auto; transform: translateY(0); }
+        .fab-item { display: flex; align-items: center; gap: 10px; background: white; padding: 10px 16px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,0.15); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+        .fab-item:hover { transform: translateX(-4px); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+        .health-gauge { position: relative; width: 160px; height: 160px; margin: 0 auto; }
+        .health-gauge svg { transform: rotate(-90deg); }
+        .health-gauge-score { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .recurring-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; background: #ede9fe; color: #6d28d9; border-radius: 999px; font-size: 10px; font-weight: 600; }
+        #pinLockScreen { position: fixed; inset: 0; background: linear-gradient(135deg, #059669 0%, #10b981 100%); z-index: 9999; display: none; align-items: center; justify-content: center; flex-direction: column; }
+        #pinLockScreen.active { display: flex; }
+        .pin-dot { width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,0.3); transition: all 0.15s; }
+        .pin-dot.filled { background: white; transform: scale(1.1); }
+        html.dark .wallet-card:hover { box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
+        html.dark .fab-item { background: rgba(15, 23, 38, 0.94); color: #f1f5f9; }
+        html.dark .receipt-preview { background: #f8fafc; }
+        html.dark .debt-progress { background: rgba(51, 65, 85, 0.7); }
+        @media print {
+            body * { visibility: hidden; }
+            #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
+            #receiptPrintArea { position: absolute; left: 0; top: 0; width: 100%; }
         }
 
         /* ==================== DARK MODE OVERRIDES ==================== */
@@ -270,11 +510,597 @@
         html.dark ::-webkit-scrollbar-thumb:hover {
             background: rgba(148, 163, 184, 0.65);
         }
+    
+/* ================================================================
+   DOMPETKU v2.1 - UI REDESIGN PREMIUM
+   ================================================================ */
+
+/* ============ GLOBAL POLISH ============ */
+:root {
+    --brand-primary: #059669;
+    --brand-secondary: #10b981;
+    --brand-accent: #34d399;
+    --brand-light: #d1fae5;
+    --brand-glow: rgba(16, 185, 129, 0.35);
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.06), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+    --shadow-lg: 0 12px 28px -6px rgba(0, 0, 0, 0.08), 0 4px 8px -2px rgba(0, 0, 0, 0.04);
+    --shadow-glow: 0 8px 32px -4px var(--brand-glow);
+}
+
+/* ============ SCROLLBAR MODERN ============ */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #10b981, #059669);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #059669, #047857);
+    background-clip: padding-box;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* ============ SIDEBAR PREMIUM ============ */
+aside.hidden.lg\:flex {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+    border-right: 1px solid rgba(226, 232, 240, 0.8) !important;
+    box-shadow: 4px 0 24px -8px rgba(0, 0, 0, 0.04);
+}
+
+/* Logo sidebar glow */
+aside .w-9.h-9.rounded-xl.bg-emerald-600 {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    box-shadow: 0 4px 16px -2px rgba(16, 185, 129, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Nav buttons premium */
+.nav-btn {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.nav-btn::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, #10b981, #059669);
+    border-radius: 0 4px 4px 0;
+    transform: scaleY(0);
+    transform-origin: center;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.nav-btn:hover::before {
+    transform: scaleY(1);
+}
+.nav-btn:hover {
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.06) 0%, rgba(16, 185, 129, 0.02) 100%) !important;
+    transform: translateX(2px);
+}
+.nav-btn.bg-emerald-50 {
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.12) 0%, rgba(16, 185, 129, 0.04) 100%) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 8px -2px rgba(16, 185, 129, 0.25);
+}
+.nav-btn.bg-emerald-50::before {
+    transform: scaleY(1);
+}
+
+/* ============ HEADER PREMIUM ============ */
+header.sticky {
+    background: rgba(255, 255, 255, 0.72) !important;
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid rgba(226, 232, 240, 0.6) !important;
+    box-shadow: 0 1px 24px -4px rgba(0, 0, 0, 0.06);
+}
+
+/* Page title gradient */
+#pageTitle {
+    background: linear-gradient(135deg, #0f172a 0%, #047857 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+/* Header action buttons */
+#themeToggleBtn, #syncStatusBtn {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+#themeToggleBtn:hover, #syncStatusBtn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.1);
+    border-color: rgba(16, 185, 129, 0.4) !important;
+    color: #059669 !important;
+}
+
+/* Primary CTA button */
+button[onclick="openTransactionModal()"].bg-emerald-600,
+button[onclick="openTransactionModal()"] {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    box-shadow: 0 4px 16px -2px rgba(16, 185, 129, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+button[onclick="openTransactionModal()"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px -4px rgba(16, 185, 129, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+}
+button[onclick="openTransactionModal()"]:active {
+    transform: translateY(0) scale(0.98);
+}
+
+/* ============ CARDS PREMIUM ============ */
+.bg-white.border.border-slate-200.rounded-2xl {
+    background: linear-gradient(180deg, #ffffff 0%, #fcfdfd 100%) !important;
+    border-color: rgba(226, 232, 240, 0.7) !important;
+    box-shadow: var(--shadow-sm) !important;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.bg-white.border.border-slate-200.rounded-2xl:hover {
+    box-shadow: var(--shadow-md) !important;
+    border-color: rgba(16, 185, 129, 0.3) !important;
+    transform: translateY(-1px);
+}
+
+/* Stat cards - no hover lift (keep them stable) */
+.grid > .bg-white.border.border-slate-200.rounded-2xl {
+    position: relative;
+    overflow: hidden;
+}
+.grid > .bg-white.border.border-slate-200.rounded-2xl::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.6), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+.grid > .bg-white.border.border-slate-200.rounded-2xl:hover::after {
+    opacity: 1;
+}
+
+/* ============ STAT CARD ICONS ============ */
+.w-8.h-8.rounded-lg.bg-emerald-50,
+.w-8.h-8.rounded-lg.bg-blue-50,
+.w-8.h-8.rounded-lg.bg-rose-50,
+.w-8.h-8.rounded-lg.bg-amber-50,
+.w-8.h-8.rounded-lg.bg-indigo-50 {
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.5), 0 2px 8px -2px rgba(0, 0, 0, 0.08);
+}
+
+/* ============ GRADIENT TEXT FOR NUMBERS ============ */
+#dashTotalBalance {
+    background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+#dashMonthIncome, #dashTotalAsset, #mainSalesToday {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+#dashMonthExpense {
+    background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+#mainSalesProfit, #posDashProfit {
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* ============ BUTTON PREMIUM (SEMUA) ============ */
+button:not(.nav-btn):not(.gh-cell):not(.mood-btn):not(.fab-item) {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+button.bg-emerald-600 {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    box-shadow: 0 2px 8px -1px rgba(16, 185, 129, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+button.bg-emerald-600:hover {
+    box-shadow: 0 4px 16px -2px rgba(16, 185, 129, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    transform: translateY(-1px);
+}
+button.bg-blue-600 {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+    box-shadow: 0 2px 8px -1px rgba(59, 130, 246, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+button.bg-blue-600:hover {
+    box-shadow: 0 4px 16px -2px rgba(59, 130, 246, 0.6);
+    transform: translateY(-1px);
+}
+button.bg-rose-600 {
+    background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%) !important;
+    box-shadow: 0 2px 8px -1px rgba(244, 63, 94, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+button.bg-rose-600:hover {
+    box-shadow: 0 4px 16px -2px rgba(244, 63, 94, 0.6);
+    transform: translateY(-1px);
+}
+button.bg-indigo-600 {
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
+    box-shadow: 0 2px 8px -1px rgba(99, 102, 241, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+button.bg-indigo-600:hover {
+    box-shadow: 0 4px 16px -2px rgba(99, 102, 241, 0.6);
+    transform: translateY(-1px);
+}
+
+/* Secondary/outline buttons */
+button.border.border-slate-200:hover,
+button.border.border-slate-200\/70:hover {
+    border-color: rgba(16, 185, 129, 0.5) !important;
+    box-shadow: 0 2px 8px -2px rgba(16, 185, 129, 0.2);
+}
+
+/* ============ INPUT PREMIUM ============ */
+input, select, textarea {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+}
+input:focus, select:focus, textarea:focus {
+    background: #ffffff !important;
+    border-color: #10b981 !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12), 0 2px 8px -2px rgba(16, 185, 129, 0.2) !important;
+    transform: translateY(-1px);
+}
+
+/* ============ TABLE PREMIUM ============ */
+table thead tr {
+    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%) !important;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.8) !important;
+}
+table tbody tr {
+    transition: all 0.15s ease;
+}
+table tbody tr:hover {
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.04) 0%, rgba(16, 185, 129, 0.01) 100%) !important;
+}
+
+/* ============ TABS & SEGMENTED CONTROLS ============ */
+.bg-slate-100.p-1.rounded-xl {
+    background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%) !important;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+.bg-slate-100.p-1.rounded-xl button.bg-white {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* ============ TOAST MODERN ============ */
+.toast-item {
+    animation: slideInRight 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+/* ============ MODAL PREMIUM ============ */
+#dynamicModal > div {
+    animation: modalSlideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
+    box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+}
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* ============ FAB PREMIUM ============ */
+button[onclick="toggleFab()"] {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    box-shadow: 0 8px 24px -4px rgba(16, 185, 129, 0.6), 0 0 0 4px rgba(16, 185, 129, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+button[onclick="toggleFab()"]:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 12px 32px -4px rgba(16, 185, 129, 0.7), 0 0 0 6px rgba(16, 185, 129, 0.2) !important;
+}
+button[onclick="toggleFab()"]:active {
+    transform: scale(0.95);
+}
+
+.fab-item {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(16, 185, 129, 0.1) inset !important;
+}
+
+/* ============ WALLET CARDS PREMIUM ============ */
+.wallet-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
+}
+.wallet-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.08) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+}
+.wallet-card:hover::before {
+    opacity: 1;
+}
+.wallet-card:hover {
+    transform: translateY(-3px) !important;
+    box-shadow: 0 12px 28px -6px rgba(16, 185, 129, 0.15), 0 4px 12px -4px rgba(0, 0, 0, 0.06) !important;
+    border-color: rgba(16, 185, 129, 0.4) !important;
+}
+
+/* ============ HERO GRADIENT CARD ============ */
+.bg-gradient-to-br.from-emerald-600 {
+    background: linear-gradient(135deg, #059669 0%, #10b981 50%, #34d399 100%) !important;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 16px 40px -8px rgba(16, 185, 129, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+.bg-gradient-to-br.from-emerald-600::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    right: -100px;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 70%);
+    pointer-events: none;
+}
+.bg-gradient-to-br.from-emerald-600::after {
+    content: '';
+    position: absolute;
+    bottom: -80px;
+    left: -80px;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+/* ============ HEATMAP PREMIUM ============ */
+.gh-cell {
+    border-radius: 4px;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.gh-cell:hover {
+    transform: scale(1.3);
+    outline: 2px solid #10b981;
+    outline-offset: 2px;
+    z-index: 10;
+    position: relative;
+}
+
+/* ============ SECTION HEADINGS ============ */
+h3.font-bold.text-slate-900 {
+    letter-spacing: -0.01em;
+}
+
+/* ============ SECTION DIVIDER ============ */
+.border-t.border-slate-100 {
+    border-top-color: rgba(226, 232, 240, 0.6) !important;
+}
+
+/* ============ MICRO-INTERACTIONS ============ */
+@keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+}
+.animate-pulse-glow {
+    animation: pulseGlow 2s infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+}
+.float-animation {
+    animation: float 3s ease-in-out infinite;
+}
+
+/* ============ EMPTY STATES ============ */
+#emptyTransactions, #emptyReport, [id$="Empty"] {
+    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    border-radius: 16px;
+    margin: 16px;
+}
+
+/* ============ DARK MODE ENHANCEMENTS ============ */
+html.dark aside.hidden.lg\:flex {
+    background: linear-gradient(180deg, rgba(11, 17, 30, 0.92) 0%, rgba(8, 13, 24, 0.96) 100%) !important;
+    box-shadow: 4px 0 32px -8px rgba(0, 0, 0, 0.6);
+}
+html.dark .bg-white.border.border-slate-200.rounded-2xl {
+    background: linear-gradient(180deg, rgba(15, 23, 38, 0.85) 0%, rgba(11, 17, 30, 0.92) 100%) !important;
+    box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+html.dark .bg-white.border.border-slate-200.rounded-2xl:hover {
+    border-color: rgba(52, 211, 153, 0.4) !important;
+    box-shadow: 0 8px 24px -4px rgba(16, 185, 129, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+html.dark header.sticky {
+    background: rgba(11, 17, 30, 0.78) !important;
+    border-bottom-color: rgba(148, 163, 184, 0.15) !important;
+}
+html.dark #pageTitle {
+    background: linear-gradient(135deg, #f1f5f9 0%, #34d399 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+html.dark #dashTotalBalance {
+    background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+html.dark input, html.dark select, html.dark textarea {
+    background: linear-gradient(180deg, rgba(9, 14, 24, 0.9) 0%, rgba(6, 10, 18, 0.95) 100%) !important;
+}
+html.dark input:focus, html.dark select:focus, html.dark textarea:focus {
+    background: rgba(9, 14, 24, 0.95) !important;
+    border-color: #34d399 !important;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.15), 0 2px 12px -2px rgba(52, 211, 153, 0.3) !important;
+}
+html.dark .bg-slate-100.p-1.rounded-xl {
+    background: linear-gradient(180deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 38, 0.9) 100%) !important;
+}
+html.dark .fab-item {
+    background: linear-gradient(180deg, rgba(15, 23, 38, 0.94) 0%, rgba(11, 17, 30, 0.98) 100%) !important;
+    border: 1px solid rgba(52, 211, 153, 0.15);
+    box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(52, 211, 153, 0.1) inset !important;
+}
+html.dark .wallet-card {
+    background: linear-gradient(135deg, rgba(15, 23, 38, 0.85) 0%, rgba(11, 17, 30, 0.92) 100%) !important;
+}
+html.dark .wallet-card:hover {
+    box-shadow: 0 12px 28px -6px rgba(52, 211, 153, 0.2), 0 4px 12px -4px rgba(0, 0, 0, 0.4) !important;
+}
+html.dark table thead tr {
+    background: linear-gradient(180deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 38, 0.9) 100%) !important;
+}
+html.dark table tbody tr:hover {
+    background: linear-gradient(90deg, rgba(52, 211, 153, 0.08) 0%, rgba(52, 211, 153, 0.02) 100%) !important;
+}
+
+/* ============ MOBILE BOTTOM NAV ============ */
+.mobile-bottom-nav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-top: 1px solid rgba(226, 232, 240, 0.6);
+    padding: 8px 12px;
+    z-index: 35;
+    box-shadow: 0 -4px 24px -4px rgba(0, 0, 0, 0.06);
+}
+html.dark .mobile-bottom-nav {
+    background: rgba(11, 17, 30, 0.92);
+    border-top-color: rgba(148, 163, 184, 0.15);
+}
+.mobile-bottom-nav .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 4px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #64748b;
+    transition: all 0.2s;
+}
+.mobile-bottom-nav .nav-item.active {
+    color: #059669;
+    background: rgba(16, 185, 129, 0.1);
+}
+.mobile-bottom-nav .nav-item i {
+    font-size: 16px;
+}
+@media (max-width: 1023px) {
+    .mobile-bottom-nav {
+        display: flex;
+    }
+    main {
+        padding-bottom: 80px !important;
+    }
+}
+
+/* ============ DECORATIVE SHAPES ============ */
+.bg-decoration-1 {
+    position: fixed;
+    top: -200px;
+    right: -200px;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+}
+.bg-decoration-2 {
+    position: fixed;
+    bottom: -200px;
+    left: -200px;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+}
+html.dark .bg-decoration-1 {
+    background: radial-gradient(circle, rgba(52, 211, 153, 0.1) 0%, transparent 70%);
+}
+html.dark .bg-decoration-2 {
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 70%);
+}
     </style>
 </head>
 <body class="bg-white text-slate-800 antialiased overflow-x-hidden">
     <!-- Background Aurora (khusus Mode Gelap) -->
     <div id="auroraDarkBg" aria-hidden="true"></div>
+
+    <!-- Mobile & Tablet Slide-Out Menu Drawer -->
+    <div id="mobileDrawer" class="fixed inset-0 z-[90] hidden lg:hidden">
+        <div id="mobileDrawerBackdrop" onclick="closeMobileDrawer()" class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs opacity-0"></div>
+        <aside id="mobileDrawerPanel" class="absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-white border-r border-slate-200 shadow-2xl flex flex-col -translate-x-full">
+            <div class="px-5 py-4 flex items-center justify-between border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                        <i class="fa-solid fa-wallet text-sm"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-extrabold tracking-tight text-slate-900 leading-none">DompetKu</h2>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Semua Menu</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeMobileDrawer()" class="p-2 text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="mobileDrawerNavList" class="flex-1 px-3 py-3 space-y-1 overflow-y-auto"></div>
+            <div class="p-3 border-t border-slate-100">
+                <button type="button" onclick="closeMobileDrawer(); confirmResetAll();" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors">
+                    <i class="fa-solid fa-trash-can"></i> Hapus Semua Data
+                </button>
+            </div>
+        </aside>
+    </div>
+<!-- Decorative Background Shapes -->
+    <div class="bg-decoration-1" aria-hidden="true"></div>
+    <div class="bg-decoration-2" aria-hidden="true"></div>
 
 
     <!-- Toast Notification Container -->
@@ -299,46 +1125,72 @@
                 </div>
             </div>
 
-            <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                    <i class="fa-solid fa-chart-pie w-5 text-center"></i>
-                    Dashboard
+            <nav id="desktopSidebarNav" class="flex-1 px-3 py-3 space-y-1 overflow-y-auto">
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn sidebar-nav-item font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                    <span class="sidebar-nav-icon"><i class="fa-solid fa-chart-pie"></i></span>
+                    <span class="truncate">Dashboard</span>
                 </button>
-                <button onclick="switchTab('transactions')" data-tab="transactions" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                    <i class="fa-solid fa-receipt w-5 text-center"></i>
-                    Transaksi
+                <button onclick="switchTab('transactions')" data-tab="transactions" class="nav-btn sidebar-nav-item font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                    <span class="sidebar-nav-icon"><i class="fa-solid fa-receipt"></i></span>
+                    <span class="truncate">Transaksi</span>
                 </button>
-                <button onclick="switchTab('pos')" data-tab="pos" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                    <i class="fa-solid fa-cash-register w-5 text-center"></i>
-                    Kasir (POS)
+                <button onclick="switchTab('wallets')" data-tab="wallets" class="nav-btn sidebar-nav-item font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                    <span class="sidebar-nav-icon"><i class="fa-solid fa-wallet"></i></span>
+                    <span class="truncate">Dompet &amp; Akun</span>
                 </button>
-                <button onclick="switchTab('products')" data-tab="products" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                    <i class="fa-solid fa-boxes-stacked w-5 text-center"></i>
-                    Produk &amp; Stok
+                <button onclick="switchTab('savings')" data-tab="savings" class="nav-btn sidebar-nav-item font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                    <span class="sidebar-nav-icon"><i class="fa-solid fa-piggy-bank"></i></span>
+                    <span class="truncate">Tabungan</span>
                 </button>
-                <button onclick="switchTab('savings')" data-tab="savings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                    <i class="fa-solid fa-piggy-bank w-5 text-center"></i>
-                    Tabungan
+                <button onclick="switchTab('budget')" data-tab="budget" class="nav-btn sidebar-nav-item font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                    <span class="sidebar-nav-icon"><i class="fa-solid fa-sliders"></i></span>
+                    <span class="truncate">Budget</span>
                 </button>
-                <button onclick="switchTab('budget')" data-tab="budget" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                    <i class="fa-solid fa-sliders w-5 text-center"></i>
-                    Budget
+                <button onclick="switchTab('investments')" data-tab="investments" class="nav-btn sidebar-nav-item font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                    <span class="sidebar-nav-icon"><i class="fa-solid fa-arrow-trend-up"></i></span>
+                    <span class="truncate">Investasi</span>
                 </button>
-                <button onclick="switchTab('investments')" data-tab="investments" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                    <i class="fa-solid fa-arrow-trend-up w-5 text-center"></i>
-                    Investasi
+                <button onclick="switchTab('recurring')" data-tab="recurring" class="nav-btn sidebar-nav-item font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                    <span class="sidebar-nav-icon"><i class="fa-solid fa-rotate"></i></span>
+                    <span class="truncate">Tagihan Rutin</span>
                 </button>
-                <button onclick="switchTab('productivity')" data-tab="productivity" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                    <i class="fa-solid fa-fire w-5 text-center"></i>
-                    Produktivitas
+                <button onclick="switchTab('debts')" data-tab="debts" class="nav-btn sidebar-nav-item font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                    <span class="sidebar-nav-icon"><i class="fa-solid fa-handshake"></i></span>
+                    <span class="truncate">Hutang &amp; Piutang</span>
                 </button>
-                <button onclick="switchTab('notes')" data-tab="notes" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-emerald-50 text-emerald-700">
-                    <i class="fa-solid fa-book-open w-5 text-center"></i>
-                    Catatan &amp; Diary
+
+                <div class="my-2 mx-2 border-t border-slate-100"></div>
+
+                <button onclick="switchTab('pos')" data-tab="pos" class="nav-btn sidebar-nav-item font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                    <span class="sidebar-nav-icon"><i class="fa-solid fa-cash-register"></i></span>
+                    <span class="truncate">Kasir (POS)</span>
                 </button>
-                <button onclick="switchTab('reports')" data-tab="reports" class="nav-btn relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900">
-                    <i class="fa-solid fa-file-pdf w-5 text-center"></i>
-                    <span class="flex-1 text-left">Laporan &amp; Data</span>
+                <button onclick="switchTab('products')" data-tab="products" class="nav-btn sidebar-nav-item font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                    <span class="sidebar-nav-icon"><i class="fa-solid fa-boxes-stacked"></i></span>
+                    <span class="truncate">Produk &amp; Stok</span>
+                </button>
+
+                <div class="my-2 mx-2 border-t border-slate-100"></div>
+
+                <button onclick="switchTab('notes')" data-tab="notes" class="nav-btn sidebar-nav-item font-semibold bg-emerald-50 text-emerald-700">
+                    <span class="sidebar-nav-icon"><i class="fa-solid fa-book-open"></i></span>
+                    <span class="truncate">Catatan &amp; Diary</span>
+                </button>
+                <button onclick="switchTab('productivity')" data-tab="productivity" class="nav-btn sidebar-nav-item font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                    <span class="sidebar-nav-icon"><i class="fa-solid fa-fire"></i></span>
+                    <span class="truncate">Produktivitas</span>
+                </button>
+                <button onclick="switchTab('habit-mood')" data-tab="habit-mood" class="nav-btn sidebar-nav-item font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                    <span class="sidebar-nav-icon"><i class="fa-solid fa-chart-line"></i></span>
+                    <span class="truncate">Habit &amp; Mood</span>
+                </button>
+                <button onclick="switchTab('calculator')" data-tab="calculator" class="nav-btn sidebar-nav-item font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                    <span class="sidebar-nav-icon"><i class="fa-solid fa-calculator"></i></span>
+                    <span class="truncate">Kalkulator</span>
+                </button>
+                <button onclick="switchTab('reports')" data-tab="reports" class="nav-btn relative sidebar-nav-item font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
+                    <span class="sidebar-nav-icon"><i class="fa-solid fa-file-pdf"></i></span>
+                    <span class="flex-1 text-left truncate">Laporan &amp; Data</span>
                     <span id="sidebarBackupDot" class="hidden w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-amber-200 shrink-0" title="Perlu backup bulanan"></span>
                 </button>
             </nav>
@@ -356,8 +1208,11 @@
 
             <!-- Header Atas -->
             <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="lg:hidden w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <button type="button" onclick="openMobileDrawer()" title="Menu Navigasi" class="lg:hidden w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 transition-colors">
+                        <i class="fa-solid fa-bars text-sm"></i>
+                    </button>
+                    <div class="hidden sm:flex lg:hidden w-8 h-8 rounded-lg bg-emerald-600 text-white items-center justify-center shrink-0">
                         <i class="fa-solid fa-wallet text-xs"></i>
                     </div>
                     <div class="min-w-0">
@@ -421,12 +1276,15 @@
                             <h3 class="text-sm font-bold text-slate-900">Mode Ringkasan Dashboard</h3>
                             <p class="text-[11px] text-slate-400">Pilih kategori data yang ingin dipantau</p>
                         </div>
-                        <div class="flex gap-1.5 bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
-                            <button onclick="switchDashboardMode('finance')" id="dashModeFinanceBtn" class="px-4 py-2 rounded-lg text-xs font-semibold transition-all bg-white text-emerald-700 shadow-xs flex items-center gap-1.5">
+                        <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
+                            <button onclick="switchDashboardMode('finance')" id="dashModeFinanceBtn" class="px-3.5 py-2 rounded-lg text-xs font-semibold transition-all bg-white text-emerald-700 shadow-xs flex items-center gap-1.5">
                                 <i class="fa-solid fa-wallet"></i> Keuangan
                             </button>
-                            <button onclick="switchDashboardMode('sales')" id="dashModeSalesBtn" class="px-4 py-2 rounded-lg text-xs font-medium transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+                            <button onclick="switchDashboardMode('sales')" id="dashModeSalesBtn" class="px-3.5 py-2 rounded-lg text-xs font-medium transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
                                 <i class="fa-solid fa-cash-register"></i> Penjualan (POS)
+                            </button>
+                            <button onclick="switchDashboardMode('habit')" id="dashModeHabitBtn" class="px-3.5 py-2 rounded-lg text-xs font-medium transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-chart-line"></i> Habit &amp; Mood
                             </button>
                         </div>
                     </div>
@@ -552,6 +1410,65 @@
                                 <button onclick="switchTab('pos')" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">Buka Kasir →</button>
                             </div>
                             <div id="dashRecentSales" class="divide-y divide-slate-100"></div>
+                        </div>
+                    </div>
+
+                    <div id="dashboardHabitSection" class="hidden space-y-6">
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                            <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-medium text-slate-500">Habit Hari Ini</span>
+                                    <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-square-check text-xs"></i></span>
+                                </div>
+                                <p id="dashHabitToday" class="text-base sm:text-xl font-bold text-emerald-600 tabular-nums">0%</p>
+                                <p id="dashHabitTodaySub" class="text-[11px] text-slate-400 mt-1">0 / 0 selesai</p>
+                            </div>
+                            <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-medium text-slate-500">Rata-rata 7 Hari</span>
+                                    <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-chart-line text-xs"></i></span>
+                                </div>
+                                <p id="dashHabit7d" class="text-base sm:text-xl font-bold text-blue-600 tabular-nums">0%</p>
+                                <p class="text-[11px] text-slate-400 mt-1">Konsistensi mingguan</p>
+                            </div>
+                            <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-medium text-slate-500">Mood 7 Hari</span>
+                                    <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-face-smile text-xs"></i></span>
+                                </div>
+                                <p id="dashMood7d" class="text-base sm:text-xl font-bold text-indigo-600 tabular-nums">-</p>
+                                <p id="dashMood7dSub" class="text-[11px] text-slate-400 mt-1">Skala 1 – 5</p>
+                            </div>
+                            <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-medium text-slate-500">Total Kebiasaan</span>
+                                    <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-fire text-xs"></i></span>
+                                </div>
+                                <p id="dashHabitTotal" class="text-base sm:text-xl font-bold text-slate-900 tabular-nums">0 Habit</p>
+                                <p class="text-[11px] text-slate-400 mt-1">Aktif dipantau</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+                            <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div>
+                                        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Grafik Habit &amp; Mood (14 Hari Terakhir)</h3>
+                                        <p class="text-xs text-slate-400">Pantau naik turunnya kebiasaan &amp; suasana hati</p>
+                                    </div>
+                                    <button onclick="switchTab('habit-mood')" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700 shrink-0">Detail Lengkap →</button>
+                                </div>
+                                <div class="relative h-60 sm:h-64 w-full">
+                                    <canvas id="dashHabitMoodChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-bold text-slate-900 text-sm">Ceklis Hari Ini</h3>
+                                    <button onclick="switchTab('habit-mood')" class="text-[11px] font-semibold text-emerald-600 hover:text-emerald-700">Kelola →</button>
+                                </div>
+                                <div id="dashHabitTodayList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -1089,6 +2006,9 @@
                                     <p class="text-xs text-slate-400">Klik produk untuk memasukkan ke keranjang belanja</p>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                                    <button type="button" onclick="openBarcodeScanner()" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 flex items-center gap-1.5 shrink-0" title="Scan Barcode">
+                                        <i class="fa-solid fa-barcode text-emerald-600"></i> Scan
+                                    </button>
                                     <button type="button" onclick="document.getElementById('importProductsInput').click()" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 flex items-center gap-1.5 shrink-0">
                                         <i class="fa-solid fa-file-import text-blue-600"></i> Impor Produk
                                     </button>
@@ -1215,53 +2135,417 @@
                     </div>
                 </section>
 
+                <!-- ==================== TAB BARU v2.0 ==================== -->
+
+                <!-- 9. TAB WALLETS -->
+                <section id="tab-wallets" class="tab-content hidden space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Dompet &amp; Akun</h3>
+                            <p class="text-xs text-slate-400">Kelola semua akun keuangan: cash, bank, e-wallet, tabungan</p>
+                        </div>
+                        <button onclick="openWalletModal()" class="py-2 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i> Tambah Akun
+                        </button>
+                    </div>
+                    <div class="bg-gradient-to-br from-emerald-600 to-emerald-700 text-white rounded-2xl p-5 shadow-md">
+                        <p class="text-xs font-medium text-emerald-100 mb-1">Total Saldo Semua Akun</p>
+                        <p id="walletsTotalBalance" class="text-3xl font-bold tabular-nums">Rp 0</p>
+                        <div class="flex gap-3 mt-4">
+                            <button onclick="openTransferModal()" class="flex-1 py-2 bg-white/20 hover:bg-white/30 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                                <i class="fa-solid fa-right-left"></i> Transfer
+                            </button>
+                            <button onclick="openWalletModal()" class="flex-1 py-2 bg-white/20 hover:bg-white/30 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                                <i class="fa-solid fa-plus"></i> Tambah
+                            </button>
+                        </div>
+                    </div>
+                    <div id="walletsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </section>
+
+                <!-- 10. TAB RECURRING -->
+                <section id="tab-recurring" class="tab-content hidden space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Transaksi Berulang</h3>
+                            <p class="text-xs text-slate-400">Tagihan rutin otomatis: listrik, internet, Netflix, gaji, dll.</p>
+                        </div>
+                        <button onclick="openRecurringModal()" class="py-2 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i> Tambah Tagihan Rutin
+                        </button>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+                        <i class="fa-solid fa-lightbulb text-amber-600 mt-0.5"></i>
+                        <div class="text-xs text-amber-900">
+                            <strong>Tips:</strong> Klik "Post Sekarang" agar transaksi otomatis tercatat di menu Transaksi saat jatuh tempo.
+                        </div>
+                    </div>
+                    <div id="recurringGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </section>
+
+                <!-- 11. TAB DEBTS -->
+                <section id="tab-debts" class="tab-content hidden space-y-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-xs font-medium text-slate-500">Total Piutang</span>
+                                <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-hand-holding-dollar text-xs"></i>
+                                </span>
+                            </div>
+                            <p id="debtTotalReceivable" class="text-lg font-bold text-emerald-600 tabular-nums">Rp 0</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Uang yang harus ditagih</p>
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-xs font-medium text-slate-500">Total Hutang</span>
+                                <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-file-invoice-dollar text-xs"></i>
+                                </span>
+                            </div>
+                            <p id="debtTotalPayable" class="text-lg font-bold text-rose-600 tabular-nums">Rp 0</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Yang harus dibayar</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openDebtModal('receivable')" class="py-2 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i> Tambah Piutang
+                        </button>
+                        <button onclick="openDebtModal('payable')" class="py-2 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i> Tambah Hutang
+                        </button>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+                        <div class="px-5 py-4 border-b border-slate-100">
+                            <h4 class="font-bold text-slate-900 text-sm">Daftar Hutang &amp; Piutang</h4>
+                        </div>
+                        <div id="debtListContainer" class="divide-y divide-slate-100"></div>
+                    </div>
+                </section>
+
+                <!-- 12. TAB CALCULATOR -->
+                <section id="tab-calculator" class="tab-content hidden space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
+                            <div class="flex items-center gap-2 mb-4">
+                                <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-calculator"></i>
+                                </span>
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-900">Kalkulator Cicilan</h3>
+                                    <p class="text-[11px] text-slate-400">Hitung cicilan KPR, motor, gadget</p>
+                                </div>
+                            </div>
+                            <div class="space-y-3 text-sm">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Jumlah Pinjaman (Rp)</label>
+                                    <input id="loanPrincipal" type="number" value="10000000" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Bunga per Tahun (%)</label>
+                                    <input id="loanRate" type="number" value="12" step="0.1" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Lama Cicilan (bulan)</label>
+                                    <input id="loanMonths" type="number" value="12" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                                </div>
+                                <button onclick="calculateLoanInstallment()" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold">
+                                    Hitung Cicilan
+                                </button>
+                                <div id="loanResult" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-1 text-xs"></div>
+                            </div>
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
+                            <div class="flex items-center gap-2 mb-4">
+                                <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-chart-line"></i>
+                                </span>
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-900">Kalkulator Investasi</h3>
+                                    <p class="text-[11px] text-slate-400">Simulasi bunga majemuk</p>
+                                </div>
+                            </div>
+                            <div class="space-y-3 text-sm">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Modal Awal (Rp)</label>
+                                    <input id="investInitial" type="number" value="1000000" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Setoran Bulanan (Rp)</label>
+                                    <input id="investMonthly" type="number" value="500000" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Return per Tahun (%)</label>
+                                    <input id="investRate" type="number" value="8" step="0.1" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Durasi (tahun)</label>
+                                    <input id="investYears" type="number" value="5" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                                </div>
+                                <button onclick="calculateCompoundInterest()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold">
+                                    Hitung Proyeksi
+                                </button>
+                                <div id="investResult" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-1 text-xs"></div>
+                            </div>
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
+                            <div class="flex items-center gap-2 mb-4">
+                                <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-hand-holding-heart"></i>
+                                </span>
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-900">Kalkulator Zakat</h3>
+                                    <p class="text-[11px] text-slate-400">Zakat penghasilan 2.5%</p>
+                                </div>
+                            </div>
+                            <div class="space-y-3 text-sm">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Penghasilan Bulanan (Rp)</label>
+                                    <input id="zakatIncome" type="number" value="5000000" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Pengeluaran Pokok (Rp)</label>
+                                    <input id="zakatExpense" type="number" value="2000000" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                                </div>
+                                <button onclick="calculateZakat()" class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-semibold">
+                                    Hitung Zakat
+                                </button>
+                                <div id="zakatResult" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1 text-xs"></div>
+                            </div>
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
+                            <div class="flex items-center gap-2 mb-4">
+                                <span class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-heart-pulse"></i>
+                                </span>
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-900">Skor Kesehatan Finansial</h3>
+                                    <p class="text-[11px] text-slate-400">Analisis kondisi keuangan Anda</p>
+                                </div>
+                            </div>
+                            <div class="health-gauge">
+                                <svg viewBox="0 0 160 160">
+                                    <circle cx="80" cy="80" r="70" fill="none" stroke="#e2e8f0" stroke-width="12"/>
+                                    <circle id="healthGaugeCircle" cx="80" cy="80" r="70" fill="none" stroke="#10b981" stroke-width="12" stroke-linecap="round" stroke-dasharray="440" stroke-dashoffset="440" style="transition: stroke-dashoffset 0.6s ease;"/>
+                                </svg>
+                                <div class="health-gauge-score">
+                                    <span id="healthScoreValue" class="text-3xl font-bold text-slate-900">0</span>
+                                    <span id="healthScoreLabel" class="text-xs text-slate-500 mt-1">—</span>
+                                </div>
+                            </div>
+                            <div id="healthScoreTips" class="mt-4 space-y-2 text-xs"></div>
+                            <button onclick="calculateFinancialHealth()" class="w-full py-2.5 mt-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-sm font-semibold">
+                                <i class="fa-solid fa-sync-alt mr-1"></i> Hitung Ulang
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 13. TAB HABIT & MOOD TRACKER -->
+                <section id="tab-habit-mood" class="tab-content hidden space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-chart-line text-emerald-600"></i> Habit &amp; Mood Tracker
+                            </h3>
+                            <p class="text-xs text-slate-400">Centang kebiasaan harian, catat suasana hati, dan pantau grafik naik turunnya setiap hari. Tekan <kbd class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 border border-slate-200 rounded">ESC</kbd> untuk kembali.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="hmMonthSelect" onchange="handleHabitMoodPeriodChange()" class="px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                                <option value="0">Januari</option>
+                                <option value="1">Februari</option>
+                                <option value="2">Maret</option>
+                                <option value="3">April</option>
+                                <option value="4">Mei</option>
+                                <option value="5">Juni</option>
+                                <option value="6">Juli</option>
+                                <option value="7">Agustus</option>
+                                <option value="8">September</option>
+                                <option value="9">Oktober</option>
+                                <option value="10">November</option>
+                                <option value="11">Desember</option>
+                            </select>
+                            <select id="hmYearSelect" onchange="handleHabitMoodPeriodChange()" class="px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></select>
+                            <div class="flex gap-1 bg-slate-100 p-1 rounded-xl text-[11px]">
+                                <button type="button" data-hmrange="7" onclick="setHabitMoodRange('7')" class="hm-range-btn px-2.5 py-1 rounded-lg font-medium text-slate-600">7 Hr</button>
+                                <button type="button" data-hmrange="14" onclick="setHabitMoodRange('14')" class="hm-range-btn px-2.5 py-1 rounded-lg font-medium text-slate-600">14 Hr</button>
+                                <button type="button" data-hmrange="month" onclick="setHabitMoodRange('month')" class="hm-range-btn px-2.5 py-1 rounded-lg font-semibold bg-white text-emerald-700 shadow-xs">1 Bln</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-xs font-medium text-slate-500">Progres Habit</span>
+                                <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-square-check text-xs"></i></span>
+                            </div>
+                            <p id="hmAvgHabit" class="text-lg sm:text-2xl font-bold text-emerald-600 tabular-nums">0%</p>
+                            <p id="hmAvgHabitSub" class="text-[11px] text-slate-400 mt-0.5">0 ceklis periode ini</p>
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-xs font-medium text-slate-500">Rata-rata Mood</span>
+                                <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-face-smile text-xs"></i></span>
+                            </div>
+                            <p id="hmAvgMood" class="text-lg sm:text-2xl font-bold text-indigo-600 tabular-nums">-</p>
+                            <p id="hmAvgMoodSub" class="text-[11px] text-slate-400 mt-0.5">Skala 1 – 5</p>
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-xs font-medium text-slate-500">Habit Aktif</span>
+                                <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-list-check text-xs"></i></span>
+                            </div>
+                            <p id="hmHabitCount" class="text-lg sm:text-2xl font-bold text-slate-900 tabular-nums">0</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Sinkron dgn Produktivitas</p>
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-xs font-medium text-slate-500">Hari Terbaik</span>
+                                <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-trophy text-xs"></i></span>
+                            </div>
+                            <p id="hmBestDay" class="text-lg sm:text-2xl font-bold text-amber-600 tabular-nums">-</p>
+                            <p id="hmBestDaySub" class="text-[11px] text-slate-400 mt-0.5">Pencapaian tertinggi</p>
+                        </div>
+                    </div>
+
+                    <!-- Grafik Naik Turun Habit Tracker & Mood Tracker (Terpisah & Sejajar) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Grafik Naik Turun Habit Tracker
+                                </h4>
+                                <p class="text-[11px] text-slate-400">Persentase kebiasaan yang selesai setiap hari (0–100%)</p>
+                            </div>
+                            <div class="relative h-56 sm:h-64 w-full">
+                                <canvas id="habitStandaloneChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Grafik Naik Turun Mood Tracker
+                                </h4>
+                                <p class="text-[11px] text-slate-400">Perubahan suasana hati setiap hari (skala 1 Buruk – 5 Mantap)</p>
+                            </div>
+                            <div class="relative h-56 sm:h-64 w-full">
+                                <canvas id="moodStandaloneChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Matriks Kotak Centang Habit + Baris Mood Harian -->
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-sm sm:text-base">Ceklis Kebiasaan Harian</h4>
+                                <p class="text-[11px] text-slate-400">Klik kotak tanggal untuk mencentang yang sudah dilakukan. Klik kotak Mood di baris bawah untuk ubah mood tanggal tersebut.</p>
+                            </div>
+                            <form onsubmit="handleAddHabitFromTracker(event)" class="flex gap-2 w-full sm:w-auto">
+                                <input id="hmNewHabitInput" type="text" required placeholder="Tambah habit baru..." class="flex-1 sm:w-56 px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                                <button type="submit" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1 shrink-0">
+                                    <i class="fa-solid fa-plus"></i> Tambah
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="overflow-x-auto pb-2 -mx-1 px-1">
+                            <div id="hmMatrixContainer"></div>
+                        </div>
+                    </div>
+
+                    <!-- Matriks Ceklis Mood Tracker (Format Sama Seperti Habit Tracker) -->
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                                <i class="fa-solid fa-face-smile text-indigo-600"></i> Ceklis Mood Tracker Harian
+                            </h4>
+                            <p class="text-[11px] text-slate-400">Format sama seperti Habit Tracker — klik kotak pada baris mood sesuai tanggal untuk mencentang &amp; langsung memperbarui grafik naik turun mood.</p>
+                        </div>
+                        <div class="overflow-x-auto pb-2 -mx-1 px-1">
+                            <div id="hmMoodMatrixContainer"></div>
+                        </div>
+                    </div>
+
+                    <!-- Form Catat Mood Harian & Riwayat -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+                        <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h4 class="font-bold text-slate-900 text-sm sm:text-base">Catat Mood Harian</h4>
+                                    <p class="text-[11px] text-slate-400">Pilih tanggal dan nilai suasana hatimu (1–5)</p>
+                                </div>
+                                <input id="hmMoodDateInput" type="date" onchange="handleMoodDateChange(this.value)" class="px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+                            </div>
+
+                            <form onsubmit="handleSaveMoodForm(event)" class="space-y-3">
+                                <div class="grid grid-cols-5 gap-2">
+                                    <button type="button" data-score="1" onclick="selectMoodScore(1)" class="mood-scale-btn rounded-xl p-2.5 text-center space-y-1">
+                                        <span class="text-xl block">😣</span>
+                                        <span class="text-[10px] font-bold text-slate-700 block">1 • Buruk</span>
+                                    </button>
+                                    <button type="button" data-score="2" onclick="selectMoodScore(2)" class="mood-scale-btn rounded-xl p-2.5 text-center space-y-1">
+                                        <span class="text-xl block">😔</span>
+                                        <span class="text-[10px] font-bold text-slate-700 block">2 • Kurang</span>
+                                    </button>
+                                    <button type="button" data-score="3" onclick="selectMoodScore(3)" class="mood-scale-btn rounded-xl p-2.5 text-center space-y-1">
+                                        <span class="text-xl block">😐</span>
+                                        <span class="text-[10px] font-bold text-slate-700 block">3 • Netral</span>
+                                    </button>
+                                    <button type="button" data-score="4" onclick="selectMoodScore(4)" class="mood-scale-btn rounded-xl p-2.5 text-center space-y-1">
+                                        <span class="text-xl block">🙂</span>
+                                        <span class="text-[10px] font-bold text-slate-700 block">4 • Baik</span>
+                                    </button>
+                                    <button type="button" data-score="5" onclick="selectMoodScore(5)" class="mood-scale-btn rounded-xl p-2.5 text-center space-y-1">
+                                        <span class="text-xl block">🤩</span>
+                                        <span class="text-[10px] font-bold text-slate-700 block">5 • Mantap</span>
+                                    </button>
+                                </div>
+                                <div class="flex gap-2">
+                                    <input id="hmMoodNoteInput" type="text" placeholder="Catatan singkat perasaan hari ini (opsional)..." class="flex-1 px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+                                    <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shrink-0">
+                                        Simpan Mood
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
+                            <h4 class="font-bold text-slate-900 text-sm">Riwayat Mood Terbaru</h4>
+                            <div id="hmMoodHistoryList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+                </section>
+
             </div>
         </main>
 
-        <!-- ==================== BOTTOM NAVIGATION BAR (MOBILE) ==================== -->
-        <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex items-center justify-around px-1 py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.03)] overflow-x-auto">
-            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-slate-400 shrink-0">
-                <i class="fa-solid fa-chart-pie text-base"></i>
-                <span class="text-[10px] font-semibold">Beranda</span>
-            </button>
-            <button onclick="switchTab('transactions')" data-tab="transactions" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-slate-400 shrink-0">
-                <i class="fa-solid fa-receipt text-base"></i>
-                <span class="text-[10px] font-medium">Transaksi</span>
-            </button>
-            <button onclick="switchTab('pos')" data-tab="pos" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-slate-400 shrink-0">
-                <i class="fa-solid fa-cash-register text-base"></i>
-                <span class="text-[10px] font-medium">Kasir</span>
-            </button>
-            <button onclick="switchTab('products')" data-tab="products" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-slate-400 shrink-0">
-                <i class="fa-solid fa-boxes-stacked text-base"></i>
-                <span class="text-[10px] font-medium">Produk</span>
-            </button>
-            <button onclick="switchTab('savings')" data-tab="savings" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-slate-400 shrink-0">
-                <i class="fa-solid fa-piggy-bank text-base"></i>
-                <span class="text-[10px] font-medium">Tabungan</span>
-            </button>
-            <button onclick="switchTab('budget')" data-tab="budget" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-slate-400 shrink-0">
-                <i class="fa-solid fa-sliders text-base"></i>
-                <span class="text-[10px] font-medium">Budget</span>
-            </button>
-            <button onclick="switchTab('investments')" data-tab="investments" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-slate-400 shrink-0">
-                <i class="fa-solid fa-arrow-trend-up text-base"></i>
-                <span class="text-[10px] font-medium">Investasi</span>
-            </button>
-            <button onclick="switchTab('productivity')" data-tab="productivity" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-slate-400 shrink-0">
-                <i class="fa-solid fa-fire text-base"></i>
-                <span class="text-[10px] font-medium">Produktif</span>
-            </button>
-            <button onclick="switchTab('notes')" data-tab="notes" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-emerald-600 shrink-0">
-                <i class="fa-solid fa-book-open text-base"></i>
-                <span class="text-[10px] font-medium">Diary</span>
-            </button>
-            <button onclick="switchTab('reports')" data-tab="reports" class="mobile-nav-btn relative flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-slate-400 shrink-0">
-                <span id="mobileBackupDot" class="hidden absolute top-0.5 right-2 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-amber-200"></span>
-                <i class="fa-solid fa-file-pdf text-base"></i>
-                <span class="text-[10px] font-medium">Laporan</span>
-            </button>
-        </nav>
+        <!-- ==================== BOTTOM NAVIGATION BAR (MOBILE v2.1) ==================== -->
+        <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" id="mobileBottomNav">
+        <button class="nav-item active" onclick="switchTab('dashboard')" data-bottom-tab="dashboard">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>Dashboard</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('transactions')" data-bottom-tab="transactions">
+            <i class="fa-solid fa-receipt"></i>
+            <span>Transaksi</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('pos')" data-bottom-tab="pos">
+            <i class="fa-solid fa-cash-register"></i>
+            <span>Kasir</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('notes')" data-bottom-tab="notes">
+            <i class="fa-solid fa-book-open"></i>
+            <span>Catatan</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('productivity')" data-bottom-tab="productivity">
+            <i class="fa-solid fa-fire"></i>
+            <span>Produktif</span>
+        </button>
+    </nav>
 
     </div>
 
@@ -1763,6 +3047,7 @@
             }
             try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (_) {}
             renderCashflowChart();
+            if (typeof renderHabitMoodChart === 'function') renderHabitMoodChart();
         }
 
         function toggleTheme() {
@@ -2638,7 +3923,15 @@
             m.classList.remove('flex');
         }
 
-        function switchTab(tabName) {
+        let tabHistory = [];
+
+        function switchTab(tabName, isBackNav = false) {
+            if (!isBackNav && activeTab && activeTab !== tabName) {
+                if (tabHistory[tabHistory.length - 1] !== activeTab) {
+                    tabHistory.push(activeTab);
+                    if (tabHistory.length > 30) tabHistory.shift();
+                }
+            }
             activeTab = tabName;
             document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
             const target = document.getElementById(`tab-${tabName}`);
@@ -2654,15 +3947,21 @@
                 investments: 'Investasi',
                 productivity: 'Produktivitas',
                 notes: 'Catatan & Diary',
-                reports: 'Laporan & Data'
+                reports: 'Laporan & Data',
+                wallets: 'Dompet & Akun',
+                recurring: 'Tagihan Rutin',
+                debts: 'Hutang & Piutang',
+                calculator: 'Kalkulator Finansial',
+                'habit-mood': 'Habit & Mood Tracker'
             };
             document.getElementById('pageTitle').textContent = titles[tabName] || 'DompetKu';
 
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 const active = btn.dataset.tab === tabName;
+                const isRel = btn.dataset.tab === 'reports' ? ' relative' : '';
                 btn.className = active
-                    ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-emerald-50 text-emerald-700'
-                    : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 hover:bg-slate-50 hover:text-slate-900';
+                    ? `nav-btn${isRel} sidebar-nav-item font-semibold bg-emerald-50 text-emerald-700`
+                    : `nav-btn${isRel} sidebar-nav-item font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900`;
             });
 
             document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
@@ -2773,21 +4072,26 @@
             dashboardMode = mode;
             const finBtn = document.getElementById('dashModeFinanceBtn');
             const salBtn = document.getElementById('dashModeSalesBtn');
+            const habBtn = document.getElementById('dashModeHabitBtn');
             const finSec = document.getElementById('dashboardFinanceSection');
             const salSec = document.getElementById('dashboardSalesSection');
+            const habSec = document.getElementById('dashboardHabitSection');
 
-            if (mode === 'finance') {
-                finBtn.className = 'px-4 py-2 rounded-lg text-xs font-semibold transition-all bg-white text-emerald-700 shadow-xs flex items-center gap-1.5';
-                salBtn.className = 'px-4 py-2 rounded-lg text-xs font-medium transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
-                finSec.classList.remove('hidden');
-                salSec.classList.add('hidden');
-            } else {
-                salBtn.className = 'px-4 py-2 rounded-lg text-xs font-semibold transition-all bg-white text-emerald-700 shadow-xs flex items-center gap-1.5';
-                finBtn.className = 'px-4 py-2 rounded-lg text-xs font-medium transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
-                salSec.classList.remove('hidden');
-                finSec.classList.add('hidden');
-            }
+            const activeCls = 'px-3.5 py-2 rounded-lg text-xs font-semibold transition-all bg-white text-emerald-700 shadow-xs flex items-center gap-1.5';
+            const idleCls = 'px-3.5 py-2 rounded-lg text-xs font-medium transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+
+            if (finBtn) finBtn.className = mode === 'finance' ? activeCls : idleCls;
+            if (salBtn) salBtn.className = mode === 'sales' ? activeCls : idleCls;
+            if (habBtn) habBtn.className = mode === 'habit' ? activeCls : idleCls;
+
+            if (finSec) finSec.classList.toggle('hidden', mode !== 'finance');
+            if (salSec) salSec.classList.toggle('hidden', mode !== 'sales');
+            if (habSec) habSec.classList.toggle('hidden', mode !== 'habit');
+
             renderDashboard();
+            if (mode === 'habit' && typeof renderHabitDashboard === 'function') {
+                renderHabitDashboard();
+            }
         }
 
         function setChartType(type) {
@@ -2922,6 +4226,7 @@
             }
 
             renderCashflowChart();
+            if (typeof renderHabitDashboard === 'function') renderHabitDashboard();
         }
 
         function renderCashflowChart() {
@@ -4728,6 +6033,7 @@
             renderProducts();
             renderMonthlyReport();
             updateBackupUI();
+            if (typeof renderHabitMoodTracker === 'function') renderHabitMoodTracker();
         }
 
         // ==================== INISIALISASI ====================
@@ -4752,6 +6058,1457 @@
         }
 
         init();
+    </script>
+    <!-- ==================== MODAL DINAMIS v2.0 ==================== -->
+    <div id="dynamicModal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div id="dynamicModalContent" class="bg-white rounded-2xl w-full max-w-md shadow-xl border border-slate-100 p-5 max-h-[90vh] overflow-y-auto"></div>
+    </div>
+
+    <!-- ==================== OVERLAY BARCODE SCANNER ==================== -->
+    <div id="barcodeScannerOverlay">
+        <div class="w-full max-w-sm space-y-4 text-center">
+            <h3 class="text-white font-bold text-base">Scan Barcode / QR Produk</h3>
+            <div id="barcodeReader" class="bg-slate-900"></div>
+            <button type="button" onclick="closeBarcodeScanner()" class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold">
+                <i class="fa-solid fa-xmark mr-1"></i> Tutup Scanner
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== FLOATING ACTION BUTTON (FAB) MENU ==================== -->
+    <div id="fabMenu" class="fab-menu">
+        <button type="button" onclick="closeFabAndOpen('transaction')" class="fab-item text-emerald-700">
+            <i class="fa-solid fa-plus-circle text-emerald-600"></i> Catat Transaksi
+        </button>
+        <button type="button" onclick="closeFabAndOpen('habit-mood')" class="fab-item text-violet-700">
+            <i class="fa-solid fa-chart-line text-violet-600"></i> Habit &amp; Mood
+        </button>
+        <button type="button" onclick="closeFabAndOpen('note')" class="fab-item text-indigo-700">
+            <i class="fa-solid fa-book-open text-indigo-600"></i> Tulis Catatan
+        </button>
+        <button type="button" onclick="closeFabAndOpen('todo')" class="fab-item text-amber-700">
+            <i class="fa-solid fa-list-check text-amber-600"></i> To-Do &amp; Habit
+        </button>
+        <button type="button" onclick="closeFabAndOpen('pos')" class="fab-item text-blue-700">
+            <i class="fa-solid fa-cash-register text-blue-600"></i> Buka Kasir
+        </button>
+    </div>
+    <button type="button" onclick="toggleFab()" title="Menu Cepat" class="fixed bottom-20 lg:bottom-6 right-5 lg:right-6 z-40 w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg active:scale-95 transition-all flex items-center justify-center">
+        <i class="fa-solid fa-bolt text-lg"></i>
+    </button>
+
+    <script>
+/* ================================================================
+   DOMPETKU v2.0 - MODUL FITUR BARU (Terintegrasi dengan state)
+   ================================================================ */
+
+let wallets = JSON.parse(localStorage.getItem('dompetku_wallets')) || [
+    { id: 'w1', name: 'Dompet Cash', type: 'cash', balance: 0, icon: 'fa-wallet', color: '#10b981' }
+];
+let recurringTransactions = JSON.parse(localStorage.getItem('dompetku_recurring')) || [];
+let debts = JSON.parse(localStorage.getItem('dompetku_debts')) || [];
+let moodRecords = JSON.parse(localStorage.getItem('dompetku_moods')) || [];
+
+function saveNewFeatureData() {
+    localStorage.setItem('dompetku_wallets', JSON.stringify(wallets));
+    localStorage.setItem('dompetku_recurring', JSON.stringify(recurringTransactions));
+    localStorage.setItem('dompetku_debts', JSON.stringify(debts));
+    localStorage.setItem('dompetku_moods', JSON.stringify(moodRecords));
+}
+
+function formatRp(amount) {
+    return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+}
+
+function showDynamicModal(html) {
+    const modal = document.getElementById('dynamicModal');
+    document.getElementById('dynamicModalContent').innerHTML = html;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+function closeDynamicModal() {
+    const modal = document.getElementById('dynamicModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+
+function notifyV2(msg, type = 'success') {
+    if (typeof showToast === 'function') showToast(msg, type);
+    else alert(msg);
+}
+
+/* ============ MULTI-WALLET ============ */
+function renderWallets() {
+    const container = document.getElementById('walletsGrid');
+    if (!container) return;
+    const total = wallets.reduce((sum, w) => sum + (Number(w.balance) || 0), 0);
+    const totalEl = document.getElementById('walletsTotalBalance');
+    if (totalEl) totalEl.textContent = formatRp(total);
+    container.innerHTML = wallets.map(w => `
+        <div class="wallet-card bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-10 h-10 rounded-xl flex items-center justify-center text-white" style="background:${w.color || '#10b981'}">
+                        <i class="fa-solid ${w.icon || 'fa-wallet'}"></i>
+                    </span>
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-900">${escapeHtml(w.name)}</h4>
+                        <p class="text-[11px] text-slate-400 capitalize">${escapeHtml(w.type)}</p>
+                    </div>
+                </div>
+                <button onclick="deleteWallet('${w.id}')" class="text-slate-400 hover:text-rose-600 p-1">
+                    <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
+            </div>
+            <p class="text-xl font-bold text-slate-900 tabular-nums">${formatRp(w.balance || 0)}</p>
+            <div class="flex gap-2 mt-3">
+                <button onclick="openTransferModal('${w.id}')" class="flex-1 py-1.5 text-[11px] font-semibold rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700">
+                    <i class="fa-solid fa-right-left mr-1"></i> Transfer
+                </button>
+                <button onclick="openAdjustWalletModal('${w.id}')" class="flex-1 py-1.5 text-[11px] font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700">
+                    Sesuaikan
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function openWalletModal() {
+    const html = `
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-900">Tambah Akun Baru</h3>
+            <button onclick="closeDynamicModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="space-y-3">
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">Nama Akun</label>
+            <input id="walletNameInput" type="text" placeholder="Mis: Dompet Cash" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></div>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">Tipe</label>
+            <select id="walletTypeInput" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                <option value="cash">Cash / Tunai</option><option value="bank">Bank</option>
+                <option value="ewallet">E-Wallet</option><option value="saving">Tabungan</option>
+                <option value="credit">Kartu Kredit</option>
+            </select></div>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">Saldo Awal (Rp)</label>
+            <input id="walletBalanceInput" type="number" value="0" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></div>
+            <button onclick="saveNewWallet()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold">Simpan Akun</button>
+        </div>`;
+    showDynamicModal(html);
+}
+
+function saveNewWallet() {
+    const name = document.getElementById('walletNameInput').value.trim();
+    const type = document.getElementById('walletTypeInput').value;
+    const balance = Number(document.getElementById('walletBalanceInput').value) || 0;
+    if (!name) return notifyV2('Nama akun harus diisi', 'error');
+    const icons = { cash: 'fa-wallet', bank: 'fa-building-columns', ewallet: 'fa-mobile-screen', saving: 'fa-piggy-bank', credit: 'fa-credit-card' };
+    const colors = { cash: '#10b981', bank: '#3b82f6', ewallet: '#f59e0b', saving: '#8b5cf6', credit: '#ef4444' };
+    wallets.push({ id: 'w' + Date.now(), name, type, balance, icon: icons[type] || 'fa-wallet', color: colors[type] || '#10b981' });
+    saveNewFeatureData();
+    closeDynamicModal();
+    renderWallets();
+    notifyV2('Akun berhasil ditambahkan');
+}
+
+function deleteWallet(id) {
+    wallets = wallets.filter(w => w.id !== id);
+    saveNewFeatureData();
+    renderWallets();
+    notifyV2('Akun dihapus');
+}
+
+function openTransferModal(fromId = null) {
+    if (wallets.length < 2) return notifyV2('Tambahkan minimal 2 akun untuk transfer', 'error');
+    const html = `
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-900">Transfer Antar Akun</h3>
+            <button onclick="closeDynamicModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="space-y-3">
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">Dari Akun</label>
+            <select id="transferFromInput" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                ${wallets.map(w => `<option value="${w.id}" ${w.id === fromId ? 'selected' : ''}>${escapeHtml(w.name)} (${formatRp(w.balance)})</option>`).join('')}
+            </select></div>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">Ke Akun</label>
+            <select id="transferToInput" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                ${wallets.map(w => `<option value="${w.id}">${escapeHtml(w.name)}</option>`).join('')}
+            </select></div>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">Jumlah (Rp)</label>
+            <input id="transferAmountInput" type="number" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></div>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">Catatan (opsional)</label>
+            <input id="transferNoteInput" type="text" placeholder="Mis: Pindah dana ke tabungan" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></div>
+            <button onclick="executeTransfer()" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold">
+                <i class="fa-solid fa-right-left mr-1"></i> Transfer Sekarang
+            </button>
+        </div>`;
+    showDynamicModal(html);
+}
+
+function executeTransfer() {
+    const fromId = document.getElementById('transferFromInput').value;
+    const toId = document.getElementById('transferToInput').value;
+    const amount = Number(document.getElementById('transferAmountInput').value);
+    if (fromId === toId) return notifyV2('Akun asal dan tujuan harus berbeda', 'error');
+    if (!amount || amount <= 0) return notifyV2('Jumlah harus lebih dari 0', 'error');
+    const from = wallets.find(w => w.id === fromId);
+    const to = wallets.find(w => w.id === toId);
+    if (!from || !to) return;
+    if (Number(from.balance) < amount) return notifyV2('Saldo tidak cukup', 'error');
+    from.balance = Number(from.balance) - amount;
+    to.balance = Number(to.balance) + amount;
+    saveNewFeatureData();
+    closeDynamicModal();
+    renderWallets();
+    notifyV2(`Berhasil transfer ${formatRp(amount)} dari ${from.name} ke ${to.name}`);
+}
+
+function openAdjustWalletModal(id) {
+    const wallet = wallets.find(w => w.id === id);
+    if (!wallet) return;
+    const html = `
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-900">Sesuaikan Saldo</h3>
+            <button onclick="closeDynamicModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="space-y-3">
+            <p class="text-xs text-slate-500">Akun: <strong>${escapeHtml(wallet.name)}</strong></p>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">Saldo Baru (Rp)</label>
+            <input id="adjustWalletBalanceInput" type="number" value="${wallet.balance || 0}" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></div>
+            <button onclick="saveAdjustedWalletBalance('${wallet.id}')" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold">Simpan Saldo</button>
+        </div>`;
+    showDynamicModal(html);
+}
+
+function saveAdjustedWalletBalance(id) {
+    const wallet = wallets.find(w => w.id === id);
+    if (!wallet) return;
+    const newBalance = Number(document.getElementById('adjustWalletBalanceInput').value);
+    if (isNaN(newBalance)) return notifyV2('Nominal tidak valid', 'error');
+    wallet.balance = newBalance;
+    saveNewFeatureData();
+    closeDynamicModal();
+    renderWallets();
+    notifyV2('Saldo akun diperbarui');
+}
+
+/* ============ RECURRING ============ */
+function renderRecurring() {
+    const container = document.getElementById('recurringGrid');
+    if (!container) return;
+    if (recurringTransactions.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-slate-400">
+            <i class="fa-solid fa-calendar text-3xl mb-3 opacity-30"></i><p>Belum ada transaksi berulang</p></div>`;
+        return;
+    }
+    container.innerHTML = recurringTransactions.map(r => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+            <div class="flex items-start justify-between mb-2">
+                <div>
+                    <h4 class="text-sm font-bold text-slate-900">${escapeHtml(r.name)}</h4>
+                    <p class="text-[11px] text-slate-400">${escapeHtml(r.frequency)} • ${escapeHtml(r.category || 'Umum')}</p>
+                </div>
+                <span class="recurring-badge"><i class="fa-solid fa-rotate text-xs"></i> ${escapeHtml(r.frequency)}</span>
+            </div>
+            <p class="text-lg font-bold ${r.type === 'income' ? 'text-emerald-600' : 'text-rose-600'} tabular-nums">
+                ${r.type === 'income' ? '+' : '-'} ${formatRp(r.amount)}
+            </p>
+            <div class="flex items-center gap-2 mt-3 text-xs text-slate-500">
+                <i class="fa-regular fa-clock"></i>
+                <span>Jatuh tempo: <strong>${escapeHtml(r.nextDate)}</strong></span>
+            </div>
+            <div class="flex gap-2 mt-3">
+                <button onclick="postRecurringNow('${r.id}')" class="flex-1 py-1.5 text-[11px] font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700">
+                    <i class="fa-solid fa-check mr-1"></i> Post Sekarang
+                </button>
+                <button onclick="deleteRecurring('${r.id}')" class="px-3 py-1.5 text-[11px] font-semibold rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            </div>
+        </div>`).join('');
+}
+
+function openRecurringModal() {
+    const html = `
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-900">Tambah Transaksi Berulang</h3>
+            <button onclick="closeDynamicModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="space-y-3">
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">Nama Tagihan</label>
+            <input id="recNameInput" type="text" placeholder="Mis: Listrik PLN" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></div>
+            <div class="grid grid-cols-2 gap-2">
+                <div><label class="block text-xs font-semibold text-slate-500 mb-1">Jenis</label>
+                <select id="recTypeInput" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                    <option value="expense">Pengeluaran</option><option value="income">Pemasukan</option>
+                </select></div>
+                <div><label class="block text-xs font-semibold text-slate-500 mb-1">Frekuensi</label>
+                <select id="recFreqInput" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                    <option value="monthly">Bulanan</option><option value="weekly">Mingguan</option>
+                    <option value="daily">Harian</option><option value="yearly">Tahunan</option>
+                </select></div>
+            </div>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">Jumlah (Rp)</label>
+            <input id="recAmountInput" type="number" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></div>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">Tanggal Jatuh Tempo Berikutnya</label>
+            <input id="recDateInput" type="date" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></div>
+            <button onclick="saveRecurring()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold">Simpan</button>
+        </div>`;
+    showDynamicModal(html);
+    document.getElementById('recDateInput').value = getTodayStr();
+}
+
+function saveRecurring() {
+    const name = document.getElementById('recNameInput').value.trim();
+    const type = document.getElementById('recTypeInput').value;
+    const frequency = document.getElementById('recFreqInput').value;
+    const amount = Number(document.getElementById('recAmountInput').value);
+    const nextDate = document.getElementById('recDateInput').value;
+    if (!name || !amount) return notifyV2('Nama dan jumlah harus diisi', 'error');
+    recurringTransactions.push({ id: 'r' + Date.now(), name, type, frequency, amount, nextDate, category: 'Tagihan Rutin' });
+    saveNewFeatureData();
+    closeDynamicModal();
+    renderRecurring();
+    notifyV2('Tagihan rutin disimpan');
+}
+
+function postRecurringNow(id) {
+    const r = recurringTransactions.find(x => x.id === id);
+    if (!r) return;
+    const today = getTodayStr();
+    state.transactions.unshift({
+        id: 'tx_' + Date.now(),
+        type: r.type,
+        amount: Number(r.amount),
+        category: r.category || 'Tagihan Rutin',
+        date: today,
+        note: `Auto: ${r.name}`,
+        source: 'finance'
+    });
+    logActivity('finance', today);
+    saveState();
+    r.nextDate = calculateNextRecurringDate(r.nextDate, r.frequency);
+    saveNewFeatureData();
+    renderAll();
+    renderRecurring();
+    notifyV2(`Transaksi "${r.name}" berhasil dicatat`);
+}
+
+function calculateNextRecurringDate(dateStr, frequency) {
+    const date = new Date(dateStr || getTodayStr());
+    if (frequency === 'daily') date.setDate(date.getDate() + 1);
+    else if (frequency === 'weekly') date.setDate(date.getDate() + 7);
+    else if (frequency === 'monthly') date.setMonth(date.getMonth() + 1);
+    else if (frequency === 'yearly') date.setFullYear(date.getFullYear() + 1);
+    return date.toISOString().split('T')[0];
+}
+
+function deleteRecurring(id) {
+    recurringTransactions = recurringTransactions.filter(r => r.id !== id);
+    saveNewFeatureData();
+    renderRecurring();
+    notifyV2('Tagihan rutin dihapus');
+}
+
+/* ============ DEBTS ============ */
+function renderDebts() {
+    const container = document.getElementById('debtListContainer');
+    if (!container) return;
+    const receivable = debts.filter(d => d.type === 'receivable' && d.status !== 'paid');
+    const payable = debts.filter(d => d.type === 'payable' && d.status !== 'paid');
+    const totalReceivable = receivable.reduce((s, d) => s + (d.amount - (d.paidAmount || 0)), 0);
+    const totalPayable = payable.reduce((s, d) => s + (d.amount - (d.paidAmount || 0)), 0);
+    const receivEl = document.getElementById('debtTotalReceivable');
+    const payEl = document.getElementById('debtTotalPayable');
+    if (receivEl) receivEl.textContent = formatRp(totalReceivable);
+    if (payEl) payEl.textContent = formatRp(totalPayable);
+    if (debts.length === 0) {
+        container.innerHTML = '<div class="py-10 text-center text-sm text-slate-400">Belum ada data hutang/piutang</div>';
+        return;
+    }
+    container.innerHTML = debts.map(d => {
+        const remaining = d.amount - (d.paidAmount || 0);
+        const progress = d.amount > 0 ? Math.min(100, (d.paidAmount || 0) / d.amount * 100) : 0;
+        const isReceivable = d.type === 'receivable';
+        const color = isReceivable ? 'emerald' : 'rose';
+        return `
+            <div class="p-4">
+                <div class="flex items-start justify-between mb-2">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-${color}-100 text-${color}-700">${isReceivable ? 'Piutang' : 'Hutang'}</span>
+                            ${d.status === 'paid' ? '<span class="text-[10px] font-bold text-emerald-600">✓ LUNAS</span>' : ''}
+                        </div>
+                        <h4 class="text-sm font-bold text-slate-900">${escapeHtml(d.person)}</h4>
+                        <p class="text-xs text-slate-500">${escapeHtml(d.note || '-')}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-bold text-${color}-600 tabular-nums">${formatRp(remaining)}</p>
+                        <p class="text-[10px] text-slate-400">dari ${formatRp(d.amount)}</p>
+                    </div>
+                </div>
+                <div class="debt-progress mb-2"><div class="debt-progress-fill" style="width: ${progress}%"></div></div>
+                ${d.dueDate ? `<p class="text-[11px] text-slate-500 mb-2"><i class="fa-regular fa-calendar mr-1"></i> Jatuh tempo: ${escapeHtml(d.dueDate)}</p>` : ''}
+                ${d.status !== 'paid' ? `
+                    <div class="flex gap-2">
+                        <button onclick="openDebtPaymentModal('${d.id}')" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-${color}-50 hover:bg-${color}-100 text-${color}-700">
+                            <i class="fa-solid fa-money-bill-wave mr-1"></i> Catat Pembayaran
+                        </button>
+                        <button onclick="deleteDebt('${d.id}')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-600">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>` : ''}
+            </div>`;
+    }).join('');
+}
+
+function openDebtModal(type) {
+    const isReceivable = type === 'receivable';
+    const html = `
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-900">Tambah ${isReceivable ? 'Piutang' : 'Hutang'}</h3>
+            <button onclick="closeDynamicModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="space-y-3">
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">Nama Orang</label>
+            <input id="debtPersonInput" type="text" placeholder="Mis: Budi" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></div>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">Jumlah (Rp)</label>
+            <input id="debtAmountInput" type="number" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></div>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">Jatuh Tempo (opsional)</label>
+            <input id="debtDueInput" type="date" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></div>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">Catatan</label>
+            <input id="debtNoteInput" type="text" placeholder="Mis: Pinjam untuk beli motor" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></div>
+            <button onclick="saveDebt('${type}')" class="w-full py-2.5 bg-${isReceivable ? 'emerald' : 'rose'}-600 hover:bg-${isReceivable ? 'emerald' : 'rose'}-700 text-white rounded-xl text-sm font-semibold">Simpan</button>
+        </div>`;
+    showDynamicModal(html);
+}
+
+function saveDebt(type) {
+    const person = document.getElementById('debtPersonInput').value.trim();
+    const amount = Number(document.getElementById('debtAmountInput').value);
+    const dueDate = document.getElementById('debtDueInput').value;
+    const note = document.getElementById('debtNoteInput').value.trim();
+    if (!person || !amount) return notifyV2('Nama dan jumlah harus diisi', 'error');
+    debts.push({ id: 'd' + Date.now(), type, person, amount, paidAmount: 0, dueDate, note, status: 'unpaid', createdAt: new Date().toISOString() });
+    saveNewFeatureData();
+    closeDynamicModal();
+    renderDebts();
+    notifyV2('Data berhasil disimpan');
+}
+
+function openDebtPaymentModal(id) {
+    const debt = debts.find(d => d.id === id);
+    if (!debt) return;
+    const remaining = debt.amount - (debt.paidAmount || 0);
+    const html = `
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-900">Catat Pembayaran</h3>
+            <button onclick="closeDynamicModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="space-y-3">
+            <div class="bg-slate-50 rounded-xl p-3 text-xs">
+                <p class="text-slate-500">${escapeHtml(debt.person)}</p>
+                <p class="font-bold text-slate-900 mt-1">Sisa: ${formatRp(remaining)}</p>
+            </div>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">Jumlah Pembayaran (Rp)</label>
+            <input id="debtPayAmount" type="number" max="${remaining}" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></div>
+            <button onclick="recordDebtPayment('${id}')" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold">Simpan Pembayaran</button>
+        </div>`;
+    showDynamicModal(html);
+}
+
+function recordDebtPayment(id) {
+    const debt = debts.find(d => d.id === id);
+    const amount = Number(document.getElementById('debtPayAmount').value);
+    if (!debt || !amount || amount <= 0) return notifyV2('Jumlah tidak valid', 'error');
+    debt.paidAmount = (debt.paidAmount || 0) + amount;
+    if (debt.paidAmount >= debt.amount) debt.status = 'paid';
+    saveNewFeatureData();
+    closeDynamicModal();
+    renderDebts();
+    notifyV2('Pembayaran tercatat');
+}
+
+function deleteDebt(id) {
+    debts = debts.filter(d => d.id !== id);
+    saveNewFeatureData();
+    renderDebts();
+    notifyV2('Data dihapus');
+}
+
+/* ============ CALCULATORS ============ */
+function calculateLoanInstallment() {
+    const principal = Number(document.getElementById('loanPrincipal').value);
+    const rate = Number(document.getElementById('loanRate').value) / 100 / 12;
+    const months = Number(document.getElementById('loanMonths').value);
+    if (!principal || !months) return;
+    const installment = rate === 0 ? principal / months : principal * rate * Math.pow(1 + rate, months) / (Math.pow(1 + rate, months) - 1);
+    const total = installment * months;
+    const totalInterest = total - principal;
+    const result = document.getElementById('loanResult');
+    result.classList.remove('hidden');
+    result.innerHTML = `
+        <p class="text-slate-600">Cicilan per bulan:</p>
+        <p class="text-lg font-bold text-blue-700">${formatRp(installment)}</p>
+        <p class="text-slate-600 mt-2">Total bayar: <strong>${formatRp(total)}</strong></p>
+        <p class="text-slate-600">Total bunga: <strong class="text-rose-600">${formatRp(totalInterest)}</strong></p>`;
+}
+
+function calculateCompoundInterest() {
+    const initial = Number(document.getElementById('investInitial').value);
+    const monthly = Number(document.getElementById('investMonthly').value);
+    const rate = Number(document.getElementById('investRate').value) / 100 / 12;
+    const years = Number(document.getElementById('investYears').value);
+    const months = years * 12;
+    let balance = initial;
+    for (let i = 0; i < months; i++) balance = balance * (1 + rate) + monthly;
+    const totalInvested = initial + (monthly * months);
+    const profit = balance - totalInvested;
+    const retPct = totalInvested > 0 ? (profit / totalInvested * 100).toFixed(1) : '0.0';
+    const result = document.getElementById('investResult');
+    result.classList.remove('hidden');
+    result.innerHTML = `
+        <p class="text-slate-600">Total investasi: <strong>${formatRp(totalInvested)}</strong></p>
+        <p class="text-slate-600">Nilai akhir: <strong class="text-emerald-700">${formatRp(balance)}</strong></p>
+        <p class="text-slate-600">Keuntungan: <strong class="text-emerald-700">${formatRp(profit)}</strong></p>
+        <p class="text-slate-600">Return: <strong>${retPct}%</strong></p>`;
+}
+
+function calculateZakat() {
+    const income = Number(document.getElementById('zakatIncome').value);
+    const expense = Number(document.getElementById('zakatExpense').value);
+    const netIncome = Math.max(0, income - expense);
+    const zakat = netIncome * 0.025;
+    const result = document.getElementById('zakatResult');
+    result.classList.remove('hidden');
+    result.innerHTML = `
+        <p class="text-slate-600">Penghasilan bersih: <strong>${formatRp(netIncome)}</strong></p>
+        <p class="text-slate-600 mt-1">Zakat 2.5%:</p>
+        <p class="text-lg font-bold text-amber-700">${formatRp(zakat)}</p>`;
+}
+
+function calculateFinancialHealth() {
+    const transactions = Array.isArray(state && state.transactions) ? state.transactions : [];
+    const thisMonth = new Date().getMonth();
+    const thisYear = new Date().getFullYear();
+    let monthIncome = 0, monthExpense = 0;
+    transactions.forEach(t => {
+        const parts = (t.date || '').split('-');
+        if (parts.length === 3 && Number(parts[0]) === thisYear && Number(parts[1]) - 1 === thisMonth) {
+            if (isFinanceIncome(t)) monthIncome += Number(t.amount || 0);
+            else if (t.type === 'expense') monthExpense += Number(t.amount || 0);
+        }
+    });
+    const savingRate = monthIncome > 0 ? (monthIncome - monthExpense) / monthIncome * 100 : 0;
+    let score = 0;
+    if (savingRate >= 20) score = 90;
+    else if (savingRate >= 10) score = 70;
+    else if (savingRate >= 0 && monthIncome > 0) score = 50;
+    else score = monthIncome === 0 && monthExpense === 0 ? 50 : 30;
+    const circle = document.getElementById('healthGaugeCircle');
+    const valueEl = document.getElementById('healthScoreValue');
+    const labelEl = document.getElementById('healthScoreLabel');
+    const tipsEl = document.getElementById('healthScoreTips');
+    if (!circle || !valueEl || !labelEl || !tipsEl) return;
+    const circumference = 440;
+    circle.style.strokeDashoffset = circumference - (score / 100) * circumference;
+    circle.style.stroke = score >= 70 ? '#10b981' : score >= 50 ? '#f59e0b' : '#ef4444';
+    valueEl.textContent = score;
+    labelEl.textContent = score >= 70 ? 'Sehat' : score >= 50 ? 'Cukup' : 'Perlu Perbaikan';
+    tipsEl.innerHTML = `
+        <p class="flex items-center gap-2"><i class="fa-solid fa-${savingRate >= 20 ? 'check-circle text-emerald-600' : 'circle-exclamation text-amber-600'}"></i> Saving rate: <strong>${savingRate.toFixed(1)}%</strong></p>
+        <p class="flex items-center gap-2"><i class="fa-solid fa-${monthExpense <= monthIncome ? 'check-circle text-emerald-600' : 'circle-exclamation text-rose-600'}"></i> ${monthExpense <= monthIncome ? 'Pengeluaran terkendali' : 'Pengeluaran melebihi pemasukan'}</p>`;
+}
+
+/* ============ BARCODE SCANNER ============ */
+let barcodeScanner = null;
+
+function openBarcodeScanner() {
+    if (typeof Html5Qrcode === 'undefined') return notifyV2('Fitur scanner memerlukan koneksi internet pertama kali', 'error');
+    const overlay = document.getElementById('barcodeScannerOverlay');
+    overlay.classList.add('active');
+    barcodeScanner = new Html5Qrcode("barcodeReader");
+    barcodeScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 250, height: 250 } },
+        (decodedText) => { closeBarcodeScanner(); handleBarcodeScan(decodedText); },
+        () => {}
+    ).catch(err => { notifyV2('Tidak dapat mengakses kamera: ' + err, 'error'); closeBarcodeScanner(); });
+}
+
+function closeBarcodeScanner() {
+    const overlay = document.getElementById('barcodeScannerOverlay');
+    overlay.classList.remove('active');
+    if (barcodeScanner) { barcodeScanner.stop().catch(() => {}); barcodeScanner = null; }
+}
+
+function handleBarcodeScan(code) {
+    const products = Array.isArray(state && state.products) ? state.products : [];
+    const product = products.find(p => p.sku === code || p.barcode === code);
+    if (product && typeof addToPosCart === 'function') {
+        addToPosCart(product.id);
+        notifyV2(`Produk ${product.name} ditambahkan ke keranjang`);
+    } else {
+        notifyV2(`Produk dengan kode "${code}" tidak ditemukan`, 'error');
+    }
+}
+
+/* ============ HABIT & MOOD TRACKER (BARU) ============ */
+let hmMonth = new Date().getMonth();
+let hmYear = new Date().getFullYear();
+let hmRange = 'month'; // '7' | '14' | 'month'
+let hmChartMode = 'both'; // 'both' | 'habit' | 'mood'
+let hmSelectedScore = 4;
+let habitMoodChartInstance = null;
+
+const MOOD_META = {
+    1: { emoji: '😣', label: 'Buruk', legacy: ['marah'] },
+    2: { emoji: '😔', label: 'Kurang', legacy: ['sedih', 'cemas', 'lelah'] },
+    3: { emoji: '😐', label: 'Netral', legacy: ['netral'] },
+    4: { emoji: '🙂', label: 'Baik', legacy: ['senang', 'tenang'] },
+    5: { emoji: '🤩', label: 'Mantap', legacy: ['bersemangat'] }
+};
+
+function getMoodScore(entry) {
+    if (!entry) return null;
+    if (typeof entry.score === 'number' && entry.score >= 1 && entry.score <= 5) return entry.score;
+    const raw = String(entry.mood || '').toLowerCase();
+    for (const [k, meta] of Object.entries(MOOD_META)) {
+        if (meta.legacy.includes(raw) || raw === meta.label.toLowerCase()) return Number(k);
+    }
+    return null;
+}
+
+function getMoodEmojiByScore(score) {
+    return (MOOD_META[score] && MOOD_META[score].emoji) || '😐';
+}
+
+function getMoodLabelByScore(score) {
+    return (MOOD_META[score] && MOOD_META[score].label) || '-';
+}
+
+function syncHabitMoodSelectors() {
+    const yearEl = document.getElementById('hmYearSelect');
+    const monthEl = document.getElementById('hmMonthSelect');
+    const moodDateEl = document.getElementById('hmMoodDateInput');
+    if (yearEl) {
+        const nowY = new Date().getFullYear();
+        const yrs = [nowY - 2, nowY - 1, nowY, nowY + 1];
+        if (!yrs.includes(hmYear)) yrs.push(hmYear);
+        yrs.sort((a, b) => b - a);
+        yearEl.innerHTML = yrs.map(y => `<option value="${y}">${y}</option>`).join('');
+        yearEl.value = String(hmYear);
+    }
+    if (monthEl) monthEl.value = String(hmMonth);
+    if (moodDateEl && !moodDateEl.value) moodDateEl.value = getTodayStr();
+}
+
+function getHabitMoodDateList() {
+    const list = [];
+    if (hmRange === '7' || hmRange === '14') {
+        const n = Number(hmRange);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        for (let i = n - 1; i >= 0; i--) {
+            const d = new Date(today);
+            d.setDate(today.getDate() - i);
+            list.push({
+                key: formatDateKey(d),
+                day: d.getDate(),
+                shortLabel: `${d.getDate()}/${d.getMonth() + 1}`,
+                dow: d.toLocaleDateString('id-ID', { weekday: 'short' }).slice(0, 2)
+            });
+        }
+        return list;
+    }
+    const daysInMonth = new Date(hmYear, hmMonth + 1, 0).getDate();
+    for (let day = 1; day <= daysInMonth; day++) {
+        const d = new Date(hmYear, hmMonth, day);
+        list.push({
+            key: formatDateKey(d),
+            day,
+            shortLabel: String(day),
+            dow: d.toLocaleDateString('id-ID', { weekday: 'short' }).slice(0, 2)
+        });
+    }
+    return list;
+}
+
+function setHabitMoodRange(range) {
+    hmRange = range;
+    document.querySelectorAll('.hm-range-btn').forEach(btn => {
+        const active = btn.dataset.hmrange === range;
+        btn.className = active
+            ? 'hm-range-btn px-2.5 py-1 rounded-lg font-semibold bg-white text-emerald-700 shadow-xs'
+            : 'hm-range-btn px-2.5 py-1 rounded-lg font-medium text-slate-600';
+    });
+    renderHabitMoodTracker();
+}
+
+function setHabitMoodChartMode(mode) {
+    hmChartMode = mode;
+    document.querySelectorAll('.hm-chart-btn').forEach(btn => {
+        const active = btn.dataset.hmchart === mode;
+        btn.className = active
+            ? 'hm-chart-btn px-2.5 py-1 rounded-lg font-semibold bg-white text-emerald-700 shadow-xs'
+            : 'hm-chart-btn px-2.5 py-1 rounded-lg font-medium text-slate-600';
+    });
+    renderHabitMoodChart();
+}
+
+function handleHabitMoodPeriodChange() {
+    const mEl = document.getElementById('hmMonthSelect');
+    const yEl = document.getElementById('hmYearSelect');
+    if (mEl) hmMonth = Number(mEl.value);
+    if (yEl) hmYear = Number(yEl.value);
+    if (hmRange !== 'month') setHabitMoodRange('month');
+    else renderHabitMoodTracker();
+}
+
+function toggleHabitDate(habitId, dateStr) {
+    const h = (state.habits || []).find(x => x.id === habitId);
+    if (!h) return;
+    if (!Array.isArray(h.completedDates)) h.completedDates = [];
+    const idx = h.completedDates.indexOf(dateStr);
+    if (idx === -1) {
+        h.completedDates.push(dateStr);
+        logActivity('habits', dateStr);
+        showToast(`✓ ${h.name} (${formatDateIndo(dateStr)})`);
+    } else {
+        h.completedDates.splice(idx, 1);
+    }
+    saveState();
+    renderProductivity();
+    renderHabitMoodTracker();
+}
+
+function handleAddHabitFromTracker(e) {
+    e.preventDefault();
+    const input = document.getElementById('hmNewHabitInput');
+    const name = (input.value || '').trim();
+    if (!name) return;
+    state.habits.push({ id: 'hab_' + Date.now(), name, completedDates: [] });
+    input.value = '';
+    saveState();
+    renderProductivity();
+    renderHabitMoodTracker();
+    showToast('Habit baru ditambahkan');
+}
+
+function deleteHabitFromTracker(habitId) {
+    state.habits = (state.habits || []).filter(h => h.id !== habitId);
+    saveState();
+    renderProductivity();
+    renderHabitMoodTracker();
+    showToast('Habit dihapus');
+}
+
+function selectMoodScore(score) {
+    hmSelectedScore = Number(score);
+    document.querySelectorAll('.mood-scale-btn').forEach(btn => {
+        btn.classList.toggle('selected', Number(btn.dataset.score) === hmSelectedScore);
+    });
+}
+
+function handleMoodDateChange(dateStr) {
+    const rec = moodRecords.find(m => m.date === dateStr);
+    const noteEl = document.getElementById('hmMoodNoteInput');
+    if (rec) {
+        const sc = getMoodScore(rec) || 3;
+        selectMoodScore(sc);
+        if (noteEl) noteEl.value = rec.note || '';
+    } else {
+        if (noteEl) noteEl.value = '';
+    }
+}
+
+function focusMoodForDate(dateStr) {
+    const dateEl = document.getElementById('hmMoodDateInput');
+    if (dateEl) {
+        dateEl.value = dateStr;
+        handleMoodDateChange(dateStr);
+        dateEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+}
+
+function handleSaveMoodForm(e) {
+    e.preventDefault();
+    const dateStr = (document.getElementById('hmMoodDateInput').value || getTodayStr()).trim();
+    const note = (document.getElementById('hmMoodNoteInput').value || '').trim();
+    const score = hmSelectedScore || 3;
+    const label = getMoodLabelByScore(score);
+
+    const idx = moodRecords.findIndex(m => m.date === dateStr);
+    if (idx >= 0) {
+        moodRecords[idx] = { date: dateStr, score, mood: label.toLowerCase(), note };
+    } else {
+        moodRecords.push({ date: dateStr, score, mood: label.toLowerCase(), note });
+    }
+    moodRecords.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    saveNewFeatureData();
+    renderHabitMoodTracker();
+    notifyV2(`Mood ${formatDateIndo(dateStr)}: ${getMoodEmojiByScore(score)} ${label}`);
+}
+
+let habitStandaloneChartInstance = null;
+let moodStandaloneChartInstance = null;
+let dashHabitMoodChartInstance = null;
+
+function renderHabitMoodChart() {
+    if (typeof Chart === 'undefined') return;
+    const isDark = document.documentElement.classList.contains('dark');
+    const tickColor = isDark ? '#94a3b8' : '#475569';
+    const gridColor = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)';
+    const legendColor = isDark ? '#e2e8f0' : '#334155';
+
+    const dates = getHabitMoodDateList();
+    const labels = dates.map(d => d.shortLabel);
+    const habits = Array.isArray(state.habits) ? state.habits : [];
+
+    const habitData = dates.map(d => {
+        if (!habits.length) return 0;
+        const done = habits.filter(h => Array.isArray(h.completedDates) && h.completedDates.includes(d.key)).length;
+        return Math.round((done / habits.length) * 100);
+    });
+
+    const moodData = dates.map(d => {
+        const rec = moodRecords.find(m => m.date === d.key);
+        return getMoodScore(rec);
+    });
+
+    // 1. Grafik Naik Turun Habit Tracker (Terpisah)
+    const habitCanvas = document.getElementById('habitStandaloneChart');
+    if (habitCanvas) {
+        if (habitStandaloneChartInstance) {
+            habitStandaloneChartInstance.destroy();
+            habitStandaloneChartInstance = null;
+        }
+        habitStandaloneChartInstance = new Chart(habitCanvas.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'Progres Habit (%)',
+                    data: habitData,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.18)',
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 3.5,
+                    pointHoverRadius: 6,
+                    borderWidth: 2.5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: legendColor, usePointStyle: true } },
+                    tooltip: {
+                        callbacks: {
+                            label: (item) => ` Progres Habit: ${item.raw}%`
+                        }
+                    }
+                },
+                scales: {
+                    x: { ticks: { color: tickColor, maxRotation: 0, autoSkip: true }, grid: { display: false } },
+                    y: {
+                        min: 0,
+                        max: 100,
+                        ticks: { color: tickColor, callback: v => v + '%' },
+                        grid: { color: gridColor }
+                    }
+                }
+            }
+        });
+    }
+
+    // 2. Grafik Naik Turun Mood Tracker (Terpisah)
+    const moodCanvas = document.getElementById('moodStandaloneChart');
+    if (moodCanvas) {
+        if (moodStandaloneChartInstance) {
+            moodStandaloneChartInstance.destroy();
+            moodStandaloneChartInstance = null;
+        }
+        moodStandaloneChartInstance = new Chart(moodCanvas.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'Skor Mood (1–5)',
+                    data: moodData,
+                    borderColor: '#6366f1',
+                    backgroundColor: 'rgba(99, 102, 241, 0.18)',
+                    fill: true,
+                    spanGaps: true,
+                    tension: 0.35,
+                    pointRadius: 4,
+                    pointHoverRadius: 6.5,
+                    borderWidth: 2.5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: legendColor, usePointStyle: true } },
+                    tooltip: {
+                        callbacks: {
+                            label: (item) => {
+                                const v = item.raw;
+                                return v ? ` Mood: ${v}/5 (${getMoodEmojiByScore(v)} ${getMoodLabelByScore(v)})` : ' Mood: Belum dicatat';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: { ticks: { color: tickColor, maxRotation: 0, autoSkip: true }, grid: { display: false } },
+                    y: {
+                        min: 1,
+                        max: 5,
+                        ticks: {
+                            color: tickColor,
+                            stepSize: 1,
+                            callback: v => MOOD_META[v] ? `${v} ${MOOD_META[v].emoji}` : v
+                        },
+                        grid: { color: gridColor }
+                    }
+                }
+            }
+        });
+    }
+}
+
+function toggleMoodMatrixDate(dateStr, score) {
+    const idx = moodRecords.findIndex(m => m.date === dateStr);
+    const label = getMoodLabelByScore(score);
+    if (idx >= 0 && getMoodScore(moodRecords[idx]) === score) {
+        moodRecords.splice(idx, 1);
+    } else if (idx >= 0) {
+        moodRecords[idx] = { ...moodRecords[idx], score, mood: label.toLowerCase() };
+    } else {
+        moodRecords.push({ date: dateStr, score, mood: label.toLowerCase(), note: '' });
+    }
+    moodRecords.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    saveNewFeatureData();
+    renderHabitMoodTracker();
+    if (typeof renderHabitDashboard === 'function') renderHabitDashboard();
+}
+
+function renderMoodMatrix() {
+    const container = document.getElementById('hmMoodMatrixContainer');
+    if (!container) return;
+    const dates = getHabitMoodDateList();
+    const todayKey = getTodayStr();
+    const scores = [5, 4, 3, 2, 1];
+
+    const headerCells = dates.map(d => {
+        const isToday = d.key === todayKey;
+        return `<th class="px-1 py-2 text-center text-[10px] font-semibold ${isToday ? 'text-indigo-600' : 'text-slate-400'} min-w-[30px]">
+            <div class="leading-tight">${d.dow}</div>
+            <div class="mt-0.5 ${isToday ? 'bg-indigo-600 text-white rounded-md px-1 inline-block' : ''}">${d.day}</div>
+        </th>`;
+    }).join('');
+
+    const rowsHtml = scores.map(sc => {
+        let count = 0;
+        const cells = dates.map(d => {
+            const rec = moodRecords.find(m => m.date === d.key);
+            const checked = getMoodScore(rec) === sc;
+            if (checked) count++;
+            return `<td class="px-1 py-1.5 text-center">
+                <button type="button" onclick="toggleMoodMatrixDate('${d.key}', ${sc})" title="${formatDateIndo(d.key)} — ${getMoodLabelByScore(sc)} (${sc}/5)" class="hm-mood-check ${checked ? 'checked' : ''}">
+                    <i class="fa-solid fa-check"></i>
+                </button>
+            </td>`;
+        }).join('');
+        return `<tr class="border-t border-slate-100 hover:bg-slate-50/40">
+            <td class="hm-sticky-col pr-3 py-2 text-xs font-semibold text-slate-800 whitespace-nowrap border-r border-slate-100">
+                <span class="mr-1.5">${getMoodEmojiByScore(sc)}</span>${sc} • ${getMoodLabelByScore(sc)}
+            </td>
+            ${cells}
+            <td class="pl-3 py-2 text-right text-[11px] font-bold text-indigo-600 tabular-nums whitespace-nowrap border-l border-slate-100">${count} hr</td>
+        </tr>`;
+    }).join('');
+
+    container.innerHTML = `<table class="w-full border-collapse">
+        <thead>
+            <tr>
+                <th class="hm-sticky-col pr-3 py-2 text-left text-[11px] font-bold text-slate-500 uppercase border-r border-slate-100 min-w-[160px]">Mood</th>
+                ${headerCells}
+                <th class="pl-3 py-2 text-right text-[11px] font-bold text-slate-500 uppercase border-l border-slate-100 min-w-[68px]">Total</th>
+            </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+    </table>`;
+}
+
+function renderHabitDashboard() {
+    if (!document.getElementById('dashboardHabitSection')) return;
+    const habits = Array.isArray(state.habits) ? state.habits : [];
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const todayKey = getTodayStr();
+
+    const todayDone = habits.filter(h => Array.isArray(h.completedDates) && h.completedDates.includes(todayKey)).length;
+    const todayPct = habits.length ? Math.round((todayDone / habits.length) * 100) : 0;
+
+    let sum7Habit = 0;
+    const mood7 = [];
+    for (let i = 0; i < 7; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const key = formatDateKey(d);
+        if (habits.length) {
+            const done = habits.filter(h => Array.isArray(h.completedDates) && h.completedDates.includes(key)).length;
+            sum7Habit += Math.round((done / habits.length) * 100);
+        }
+        const mScore = getMoodScore(moodRecords.find(m => m.date === key));
+        if (mScore !== null) mood7.push(mScore);
+    }
+    const avg7Habit = habits.length ? Math.round(sum7Habit / 7) : 0;
+    const avg7Mood = mood7.length ? (mood7.reduce((a, b) => a + b, 0) / mood7.length) : null;
+
+    const elHT = document.getElementById('dashHabitToday');
+    const elHTS = document.getElementById('dashHabitTodaySub');
+    const elH7 = document.getElementById('dashHabit7d');
+    const elM7 = document.getElementById('dashMood7d');
+    const elM7S = document.getElementById('dashMood7dSub');
+    const elTot = document.getElementById('dashHabitTotal');
+
+    if (elHT) elHT.textContent = `${todayPct}%`;
+    if (elHTS) elHTS.textContent = `${todayDone} / ${habits.length} selesai`;
+    if (elH7) elH7.textContent = `${avg7Habit}%`;
+    if (elM7) elM7.textContent = avg7Mood !== null ? `${avg7Mood.toFixed(1)} ${getMoodEmojiByScore(Math.round(avg7Mood))}` : '-';
+    if (elM7S) elM7S.textContent = mood7.length ? `${mood7.length} hari tercatat` : 'Belum ada data mood';
+    if (elTot) elTot.textContent = `${habits.length} Habit`;
+
+    const listEl = document.getElementById('dashHabitTodayList');
+    if (listEl) {
+        if (!habits.length) {
+            listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada habit. Klik "Kelola" untuk menambah.</p>`;
+        } else {
+            listEl.innerHTML = habits.map(h => {
+                const done = Array.isArray(h.completedDates) && h.completedDates.includes(todayKey);
+                return `<button type="button" onclick="toggleHabitDate('${h.id}', '${todayKey}'); renderHabitDashboard();" class="w-full flex items-center gap-2.5 p-2.5 rounded-xl border ${done ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200 bg-slate-50/40'} hover:border-emerald-400 transition-all text-left">
+                    <span class="hm-check ${done ? 'checked' : ''} shrink-0"><i class="fa-solid fa-check"></i></span>
+                    <span class="text-xs font-semibold ${done ? 'text-emerald-700 line-through' : 'text-slate-800'} truncate">${escapeHtml(h.name)}</span>
+                </button>`;
+            }).join('');
+        }
+    }
+
+    const canvas = document.getElementById('dashHabitMoodChart');
+    if (!canvas || typeof Chart === 'undefined') return;
+    if (dashHabitMoodChartInstance) {
+        dashHabitMoodChartInstance.destroy();
+        dashHabitMoodChartInstance = null;
+    }
+    const isDark = document.documentElement.classList.contains('dark');
+    const tickColor = isDark ? '#94a3b8' : '#475569';
+    const gridColor = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)';
+    const legendColor = isDark ? '#e2e8f0' : '#334155';
+
+    const labels = [];
+    const hSeries = [];
+    const mSeries = [];
+    for (let i = 13; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const key = formatDateKey(d);
+        labels.push(`${d.getDate()}/${d.getMonth() + 1}`);
+        hSeries.push(habits.length ? Math.round((habits.filter(h => Array.isArray(h.completedDates) && h.completedDates.includes(key)).length / habits.length) * 100) : 0);
+        mSeries.push(getMoodScore(moodRecords.find(m => m.date === key)));
+    }
+
+    dashHabitMoodChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [
+                {
+                    label: 'Habit (%)',
+                    data: hSeries,
+                    yAxisID: 'yH',
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 3
+                },
+                {
+                    label: 'Mood (1–5)',
+                    data: mSeries,
+                    yAxisID: 'yM',
+                    borderColor: '#6366f1',
+                    backgroundColor: 'rgba(99, 102, 241, 0.12)',
+                    spanGaps: true,
+                    tension: 0.35,
+                    pointRadius: 3.5
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { labels: { color: legendColor, usePointStyle: true } } },
+            scales: {
+                x: { ticks: { color: tickColor, maxRotation: 0 }, grid: { display: false } },
+                yH: { type: 'linear', position: 'left', min: 0, max: 100, ticks: { color: '#10b981', callback: v => v + '%' }, grid: { color: gridColor } },
+                yM: { type: 'linear', position: 'right', min: 1, max: 5, ticks: { color: '#6366f1', stepSize: 1 }, grid: { drawOnChartArea: false } }
+            }
+        }
+    });
+}
+
+/* ============ MOBILE & TABLET DRAWER NAVIGATION ============ */
+function openMobileDrawer() {
+    const drawer = document.getElementById('mobileDrawer');
+    const backdrop = document.getElementById('mobileDrawerBackdrop');
+    const panel = document.getElementById('mobileDrawerPanel');
+    const list = document.getElementById('mobileDrawerNavList');
+    const srcNav = document.getElementById('desktopSidebarNav');
+    if (!drawer || !list || !srcNav) return;
+
+    list.innerHTML = srcNav.innerHTML;
+    list.querySelectorAll('button[data-tab]').forEach(btn => {
+        const tab = btn.dataset.tab;
+        btn.onclick = () => {
+            closeMobileDrawer();
+            switchTab(tab);
+        };
+    });
+
+    drawer.classList.remove('hidden');
+    requestAnimationFrame(() => {
+        if (backdrop) backdrop.classList.remove('opacity-0');
+        if (panel) panel.classList.remove('-translate-x-full');
+    });
+}
+
+function closeMobileDrawer() {
+    const drawer = document.getElementById('mobileDrawer');
+    const backdrop = document.getElementById('mobileDrawerBackdrop');
+    const panel = document.getElementById('mobileDrawerPanel');
+    if (!drawer) return;
+    if (backdrop) backdrop.classList.add('opacity-0');
+    if (panel) panel.classList.add('-translate-x-full');
+    setTimeout(() => drawer.classList.add('hidden'), 260);
+}
+
+function renderHabitMoodMatrix() {
+    const container = document.getElementById('hmMatrixContainer');
+    if (!container) return;
+    const dates = getHabitMoodDateList();
+    const habits = Array.isArray(state.habits) ? state.habits : [];
+    const todayKey = getTodayStr();
+
+    if (!habits.length) {
+        container.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">Belum ada kebiasaan yang ditambahkan. Tambahkan habit pertamamu di kolom kanan atas!</div>`;
+        return;
+    }
+
+    const headerCells = dates.map(d => {
+        const isToday = d.key === todayKey;
+        return `<th class="px-1 py-2 text-center text-[10px] font-semibold ${isToday ? 'text-emerald-600' : 'text-slate-400'} min-w-[30px]">
+            <div class="leading-tight">${d.dow}</div>
+            <div class="mt-0.5 ${isToday ? 'bg-emerald-600 text-white rounded-md px-1 inline-block' : ''}">${d.day}</div>
+        </th>`;
+    }).join('');
+
+    const habitRows = habits.map(h => {
+        const completed = Array.isArray(h.completedDates) ? h.completedDates : [];
+        let doneCount = 0;
+        const cells = dates.map(d => {
+            const isChecked = completed.includes(d.key);
+            if (isChecked) doneCount++;
+            return `<td class="px-1 py-1.5 text-center">
+                <button type="button" onclick="toggleHabitDate('${h.id}', '${d.key}')" title="${escapeHtml(h.name)} — ${formatDateIndo(d.key)}" class="hm-check ${isChecked ? 'checked' : ''}">
+                    <i class="fa-solid fa-check"></i>
+                </button>
+            </td>`;
+        }).join('');
+        const pct = Math.round((doneCount / Math.max(1, dates.length)) * 100);
+        return `<tr class="border-t border-slate-100 hover:bg-slate-50/40">
+            <td class="hm-sticky-col pr-3 py-2 text-xs font-semibold text-slate-800 whitespace-nowrap border-r border-slate-100">
+                <div class="flex items-center justify-between gap-2 max-w-[180px]">
+                    <span class="truncate" title="${escapeHtml(h.name)}">${escapeHtml(h.name)}</span>
+                    <button type="button" onclick="deleteHabitFromTracker('${h.id}')" class="text-slate-300 hover:text-rose-500 p-0.5 shrink-0" title="Hapus habit">
+                        <i class="fa-solid fa-xmark text-[11px]"></i>
+                    </button>
+                </div>
+            </td>
+            ${cells}
+            <td class="pl-3 py-2 text-right text-[11px] font-bold text-emerald-600 tabular-nums whitespace-nowrap border-l border-slate-100">${pct}% <span class="text-slate-400 font-normal">(${doneCount}/${dates.length})</span></td>
+        </tr>`;
+    }).join('');
+
+    // Baris Mood Harian sejajar tanggal
+    const moodCells = dates.map(d => {
+        const rec = moodRecords.find(m => m.date === d.key);
+        const sc = getMoodScore(rec);
+        const label = sc ? `${getMoodEmojiByScore(sc)} ${getMoodLabelByScore(sc)} (${sc}/5)` : 'Belum dicatat';
+        return `<td class="px-1 py-2 text-center">
+            <button type="button" onclick="focusMoodForDate('${d.key}')" title="${formatDateIndo(d.key)}: ${label}" class="hm-mood-cell">
+                ${sc ? getMoodEmojiByScore(sc) : '<span class="text-[10px] text-slate-400">·</span>'}
+            </button>
+        </td>`;
+    }).join('');
+
+    const moodFilled = dates.filter(d => getMoodScore(moodRecords.find(m => m.date === d.key)) !== null).length;
+
+    container.innerHTML = `<table class="w-full border-collapse">
+        <thead>
+            <tr>
+                <th class="hm-sticky-col pr-3 py-2 text-left text-[11px] font-bold text-slate-500 uppercase border-r border-slate-100 min-w-[160px]">Kebiasaan</th>
+                ${headerCells}
+                <th class="pl-3 py-2 text-right text-[11px] font-bold text-slate-500 uppercase border-l border-slate-100 min-w-[78px]">Progres</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${habitRows}
+            <tr class="border-t-2 border-indigo-100 bg-indigo-50/30">
+                <td class="hm-sticky-col pr-3 py-2 text-xs font-bold text-indigo-700 whitespace-nowrap border-r border-slate-100">
+                    <i class="fa-solid fa-face-smile mr-1"></i> Mood Harian
+                </td>
+                ${moodCells}
+                <td class="pl-3 py-2 text-right text-[11px] font-bold text-indigo-600 tabular-nums whitespace-nowrap border-l border-slate-100">${moodFilled}/${dates.length}</td>
+            </tr>
+        </tbody>
+    </table>`;
+}
+
+function renderHabitMoodKPIs() {
+    const dates = getHabitMoodDateList();
+    const habits = Array.isArray(state.habits) ? state.habits : [];
+
+    let totalChecks = 0;
+    let maxPossible = habits.length * dates.length;
+    let bestPct = -1;
+    let bestDayLabel = '-';
+
+    dates.forEach(d => {
+        if (!habits.length) return;
+        const done = habits.filter(h => Array.isArray(h.completedDates) && h.completedDates.includes(d.key)).length;
+        totalChecks += done;
+        const pct = Math.round((done / habits.length) * 100);
+        if (done > 0 && pct > bestPct) {
+            bestPct = pct;
+            bestDayLabel = formatDateIndo(d.key);
+        }
+    });
+
+    const avgHabitPct = maxPossible > 0 ? Math.round((totalChecks / maxPossible) * 100) : 0;
+
+    const moodScores = dates
+        .map(d => getMoodScore(moodRecords.find(m => m.date === d.key)))
+        .filter(s => s !== null);
+    const avgMood = moodScores.length
+        ? (moodScores.reduce((a, b) => a + b, 0) / moodScores.length)
+        : null;
+
+    const elAvgH = document.getElementById('hmAvgHabit');
+    const elAvgHSub = document.getElementById('hmAvgHabitSub');
+    const elAvgM = document.getElementById('hmAvgMood');
+    const elAvgMSub = document.getElementById('hmAvgMoodSub');
+    const elCnt = document.getElementById('hmHabitCount');
+    const elBest = document.getElementById('hmBestDay');
+    const elBestSub = document.getElementById('hmBestDaySub');
+
+    if (elAvgH) elAvgH.textContent = `${avgHabitPct}%`;
+    if (elAvgHSub) elAvgHSub.textContent = `${totalChecks} dari ${maxPossible} ceklis`;
+    if (elAvgM) elAvgM.textContent = avgMood !== null ? `${avgMood.toFixed(1)} ${getMoodEmojiByScore(Math.round(avgMood))}` : '-';
+    if (elAvgMSub) elAvgMSub.textContent = moodScores.length ? `${moodScores.length} hari tercatat` : 'Belum ada data mood';
+    if (elCnt) elCnt.textContent = String(habits.length);
+    if (elBest) elBest.textContent = bestPct >= 0 ? `${bestPct}%` : '-';
+    if (elBestSub) elBestSub.textContent = bestPct >= 0 ? bestDayLabel : 'Belum ada ceklis';
+}
+
+function renderMoodHistoryList() {
+    const el = document.getElementById('hmMoodHistoryList');
+    if (!el) return;
+    const sorted = [...moodRecords].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 12);
+    if (!sorted.length) {
+        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada catatan mood.</p>`;
+        return;
+    }
+    el.innerHTML = sorted.map(m => {
+        const sc = getMoodScore(m) || 3;
+        return `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-start gap-2.5">
+            <span class="text-lg shrink-0">${getMoodEmojiByScore(sc)}</span>
+            <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-slate-800">${getMoodLabelByScore(sc)} (${sc}/5)</span>
+                    <span class="text-[10px] text-slate-400">${formatDateIndo(m.date)}</span>
+                </div>
+                ${m.note ? `<p class="text-[11px] text-slate-500 mt-0.5 break-words">${escapeHtml(m.note)}</p>` : ''}
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function renderHabitMoodTracker() {
+    if (!document.getElementById('tab-habit-mood')) return;
+    syncHabitMoodSelectors();
+    selectMoodScore(hmSelectedScore);
+    renderHabitMoodKPIs();
+    renderHabitMoodMatrix();
+    renderMoodMatrix();
+    renderHabitMoodChart();
+    renderMoodHistoryList();
+}
+
+/* ============ TOMBOL ESC (TUTUP MODAL / KEMBALI TAB) ============ */
+function setupEscapeNavigation() {
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+
+        // 0. Tutup slide-out drawer mobile/tablet jika terbuka
+        const drawer = document.getElementById('mobileDrawer');
+        if (drawer && !drawer.classList.contains('hidden')) {
+            e.preventDefault();
+            closeMobileDrawer();
+            return;
+        }
+
+        // 1. Tutup barcode scanner jika aktif
+        const scanner = document.getElementById('barcodeScannerOverlay');
+        if (scanner && scanner.classList.contains('active')) {
+            e.preventDefault();
+            closeBarcodeScanner();
+            return;
+        }
+
+        // 2. Tutup FAB menu jika terbuka
+        const fab = document.getElementById('fabMenu');
+        if (fab && fab.classList.contains('active')) {
+            e.preventDefault();
+            fab.classList.remove('active');
+            return;
+        }
+
+        // 3. Tutup modal yang sedang terbuka (prioritas z-index tertinggi)
+        const modalIds = [
+            'dynamicModal',
+            'modalResetAll',
+            'modalBackupReminder',
+            'modalMindMap',
+            'modalNoteReader',
+            'modalSync',
+            'modalImport',
+            'modalProduct',
+            'modalInvestment',
+            'modalBudget',
+            'modalSaving',
+            'modalNote',
+            'modalTransaction'
+        ];
+        for (const id of modalIds) {
+            const m = document.getElementById(id);
+            if (m && !m.classList.contains('hidden')) {
+                e.preventDefault();
+                if (id === 'dynamicModal') closeDynamicModal();
+                else closeModal(id);
+                showToast('Dibatalkan (ESC)', 'info');
+                return;
+            }
+        }
+
+        // 4. Jika tidak ada modal terbuka, kembali ke tab sebelumnya
+        if (Array.isArray(tabHistory) && tabHistory.length > 0) {
+            e.preventDefault();
+            const prevTab = tabHistory.pop();
+            if (prevTab && typeof window.switchTab === 'function') {
+                window.switchTab(prevTab, true);
+                const label = document.getElementById('pageTitle')?.textContent || prevTab;
+                showToast(`Kembali ke ${label}`, 'info');
+            }
+        }
+    });
+}
+
+/* ============ FAB ============ */
+function toggleFab() { document.getElementById('fabMenu').classList.toggle('active'); }
+function closeFabAndOpen(type) {
+    document.getElementById('fabMenu').classList.remove('active');
+    if (type === 'transaction' && typeof openTransactionModal === 'function') openTransactionModal();
+    else if (type === 'habit-mood' && typeof switchTab === 'function') switchTab('habit-mood');
+    else if (type === 'note' && typeof openNoteModal === 'function') openNoteModal();
+    else if (type === 'todo' && typeof switchTab === 'function') switchTab('productivity');
+    else if (type === 'pos' && typeof switchTab === 'function') switchTab('pos');
+}
+
+/* ============ INIT ============ */
+function initNewFeatures() {
+    renderWallets();
+    renderRecurring();
+    renderDebts();
+    renderHabitMoodTracker();
+    renderHabitDashboard();
+    setupEscapeNavigation();
+    window.addEventListener('resize', () => {
+        if (typeof cashflowChartInstance !== 'undefined' && cashflowChartInstance) cashflowChartInstance.resize();
+        if (habitStandaloneChartInstance) habitStandaloneChartInstance.resize();
+        if (moodStandaloneChartInstance) moodStandaloneChartInstance.resize();
+        if (dashHabitMoodChartInstance) dashHabitMoodChartInstance.resize();
+    });
+    const originalSwitchTab = window.switchTab;
+    if (typeof originalSwitchTab === 'function') {
+        window.switchTab = function(tab, isBackNav = false) {
+            originalSwitchTab(tab, isBackNav);
+            if (tab === 'wallets') renderWallets();
+            else if (tab === 'recurring') renderRecurring();
+            else if (tab === 'debts') renderDebts();
+            else if (tab === 'habit-mood') renderHabitMoodTracker();
+            else if (tab === 'calculator') calculateFinancialHealth();
+        };
+    }
+    setTimeout(() => {
+        const today = getTodayStr();
+        recurringTransactions.forEach(r => {
+            if (r.nextDate <= today) console.log(`[Reminder] Tagihan "${r.name}" jatuh tempo!`);
+        });
+    }, 2000);
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initNewFeatures);
+} else {
+    initNewFeatures();
+}
+    </script>
+
+
+    <script>
+
+/* ============ BOTTOM NAV ACTIVE STATE ============ */
+function initBottomNavSync() {
+    const originalSwitchTab = window.switchTab;
+    if (typeof originalSwitchTab === 'function') {
+        window.switchTab = function(tab, isBackNav = false) {
+            originalSwitchTab(tab, isBackNav);
+            // Update bottom nav active state
+            document.querySelectorAll('#mobileBottomNav .nav-item').forEach(item => {
+                if (item.dataset.bottomTab === tab) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        };
+    }
+}
+
+// Run setelah DOM ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBottomNavSync);
+} else {
+    initBottomNavSync();
+}
+
+// Sinkronkan status aktif awal sesuai tab yang sedang aktif
+document.querySelectorAll('#mobileBottomNav .nav-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.bottomTab === (typeof activeTab !== 'undefined' ? activeTab : 'notes'));
+});
+
     </script>
 </body>
 </html>

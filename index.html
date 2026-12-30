@@ -17,7 +17,7 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        tailwind.config = {
+        if (typeof tailwind !== 'undefined') tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
@@ -33,14 +33,14 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js" crossorigin="anonymous"></script>
 
     <!-- SheetJS (XLSX) CDN -->
-    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
 
     <!-- jsPDF & AutoTable CDN -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" crossorigin="anonymous" defer></script>
 
     <!-- Barcode Scanner CDN -->
-    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://unpkg.com/html5-qrcode" defer></script>
 
     <!-- FontAwesome Icons CDN -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -3146,6 +3146,9 @@ html.dark .bg-decoration-2 {
         }
 
         function ensureFirebaseAuth() {
+            if (typeof firebase === 'undefined' || typeof firebase.auth !== 'function') {
+                return Promise.resolve(null);
+            }
             const auth = firebase.auth();
             if (auth.currentUser) {
                 currentAuthUid = auth.currentUser.uid;
@@ -3243,6 +3246,10 @@ html.dark .bg-decoration-2 {
             }
             if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith('ISI_')) {
                 updateSyncBadge('Atur Config', 'error');
+                return;
+            }
+            if (typeof firebase === 'undefined' || !firebase.apps || typeof firebase.firestore !== 'function') {
+                updateSyncBadge('Offline / CDN', 'error');
                 return;
             }
 
@@ -6102,12 +6109,22 @@ html.dark .bg-decoration-2 {
    DOMPETKU v2.0 - MODUL FITUR BARU (Terintegrasi dengan state)
    ================================================================ */
 
-let wallets = JSON.parse(localStorage.getItem('dompetku_wallets')) || [
+function safeReadJSON(key, fallback) {
+    try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(fallback) ? (Array.isArray(parsed) ? parsed : fallback) : (parsed ?? fallback);
+    } catch (_) {
+        return fallback;
+    }
+}
+let wallets = safeReadJSON('dompetku_wallets', [
     { id: 'w1', name: 'Dompet Cash', type: 'cash', balance: 0, icon: 'fa-wallet', color: '#10b981' }
-];
-let recurringTransactions = JSON.parse(localStorage.getItem('dompetku_recurring')) || [];
-let debts = JSON.parse(localStorage.getItem('dompetku_debts')) || [];
-let moodRecords = JSON.parse(localStorage.getItem('dompetku_moods')) || [];
+]);
+let recurringTransactions = safeReadJSON('dompetku_recurring', []);
+let debts = safeReadJSON('dompetku_debts', []);
+let moodRecords = safeReadJSON('dompetku_moods', []);
 
 function saveNewFeatureData() {
     localStorage.setItem('dompetku_wallets', JSON.stringify(wallets));

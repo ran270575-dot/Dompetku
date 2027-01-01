@@ -1540,6 +1540,59 @@ html.dark .bg-decoration-2 {
                             </div>
                         </div>
 
+                        <!-- Row 1.5: Kas & Modal Realtime (POS) -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+                            <div class="bento-dark-card rounded-2xl p-4 sm:p-5 shadow-sm relative overflow-hidden">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-vault text-xs"></i></span>
+                                        <p class="text-xs font-semibold text-slate-300">Kas Realtime (POS)</p>
+                                    </div>
+                                    <span class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> LIVE
+                                    </span>
+                                </div>
+                                <p id="dashSalesRealtimeCash" class="text-lg sm:text-2xl font-extrabold text-white tabular-nums break-words mt-1">Rp&nbsp;0</p>
+                                <p class="text-[10px] text-slate-400 mt-1">Ditarik: <span id="dashSalesCashWithdrawn" class="text-amber-300 font-semibold tabular-nums">Rp&nbsp;0</span></p>
+                                <div class="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-white/10">
+                                    <button type="button" onclick="openPosCapitalModal('cash_out')" class="px-2.5 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-500 text-white text-[11px] font-bold transition-colors inline-flex items-center gap-1 shrink-0">
+                                        <i class="fa-solid fa-money-bill-transfer text-[10px]"></i> Tarik Kas
+                                    </button>
+                                    <button type="button" onclick="openPosCapitalHistoryModal()" class="text-[11px] font-semibold text-emerald-300 hover:text-emerald-200 underline underline-offset-2 shrink-0">Riwayat Kas</button>
+                                </div>
+                            </div>
+                            <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-2">
+                                        <p class="text-xs font-medium text-slate-500">Modal Usaha Kasir</p>
+                                        <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-wallet text-xs"></i></span>
+                                    </div>
+                                    <p id="dashSalesCapital" class="text-lg sm:text-2xl font-extrabold text-slate-900 tabular-nums break-words">Rp&nbsp;0</p>
+                                </div>
+                                <div class="flex items-center gap-2 mt-3">
+                                    <button type="button" onclick="openPosCapitalModal('in')" class="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-colors flex items-center justify-center gap-1">
+                                        <i class="fa-solid fa-plus text-[10px]"></i> Modal
+                                    </button>
+                                    <button type="button" onclick="openPosCapitalModal('out')" class="flex-1 py-1.5 px-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-semibold transition-colors flex items-center justify-center gap-1">
+                                        <i class="fa-solid fa-arrow-up-from-bracket text-[10px]"></i> Tarik
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-2">
+                                        <p class="text-xs font-medium text-slate-500">Belanja Stok &amp; Produk</p>
+                                        <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-boxes-stacked text-xs"></i></span>
+                                    </div>
+                                    <p id="dashSalesStockSpent" class="text-lg sm:text-2xl font-extrabold text-rose-600 tabular-nums break-words">Rp&nbsp;0</p>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 mt-3 pt-2 border-t border-slate-100 text-[11px]">
+                                    <span class="text-slate-400">Nilai Aset Stok (HPP)</span>
+                                    <span id="dashSalesInventoryValue" class="font-bold text-slate-700 tabular-nums">Rp&nbsp;0</span>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Row 2: Revenue Overview (8 cols) + Sales by Category (4 cols) -->
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                             <div class="lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
@@ -2163,6 +2216,54 @@ html.dark .bg-decoration-2 {
 
                 <!-- ==================== 7. TAB KASIR (POS) ==================== -->
                 <section id="tab-pos" class="tab-content hidden space-y-5">
+                    <!-- Kas & Modal Realtime Strip -->
+                    <div class="bento-dark-card rounded-2xl p-4 sm:p-5 shadow-sm">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                            <div class="md:col-span-5">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-vault text-xs"></i></span>
+                                    <span class="text-xs font-semibold text-slate-300">Kas / Uang Realtime (POS)</span>
+                                    <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> LIVE
+                                    </span>
+                                </div>
+                                <p id="posRealtimeCash" class="text-xl sm:text-3xl font-extrabold text-white tabular-nums break-words">Rp&nbsp;0</p>
+                                <div class="flex flex-wrap items-center gap-2 mt-2">
+                                    <button type="button" onclick="openPosCapitalModal('cash_out')" class="px-3 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-500 text-white text-[11px] font-bold transition-colors inline-flex items-center gap-1.5 shadow-xs">
+                                        <i class="fa-solid fa-money-bill-transfer text-[10px]"></i> Tarik Kas Realtime
+                                    </button>
+                                    <span class="text-[11px] text-slate-400">Ditarik: <strong id="posCashWithdrawn" class="text-amber-300 tabular-nums">Rp&nbsp;0</strong></span>
+                                </div>
+                                <p class="text-[10px] text-slate-400 mt-1.5">Otomatis berkurang saat tambah stok, beli produk, atau penarikan kas</p>
+                            </div>
+                            <div class="md:col-span-4 md:border-l md:border-slate-700/70 md:pl-4">
+                                <p class="text-[11px] font-medium text-slate-400">Modal Usaha Kasir</p>
+                                <p id="posCapitalAmount" class="text-base sm:text-xl font-bold text-emerald-400 tabular-nums mt-0.5">Rp&nbsp;0</p>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                                    <button type="button" onclick="openPosCapitalModal('in')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition-colors flex items-center gap-1">
+                                        <i class="fa-solid fa-plus text-[10px]"></i> Modal
+                                    </button>
+                                    <button type="button" onclick="openPosCapitalModal('out')" class="px-2.5 py-1.5 rounded-lg bg-slate-700/80 hover:bg-slate-600 text-slate-200 text-[11px] font-semibold transition-colors flex items-center gap-1">
+                                        <i class="fa-solid fa-arrow-up-from-bracket text-[10px]"></i> Tarik
+                                    </button>
+                                    <button type="button" onclick="openPosCapitalHistoryModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-600/60 text-[11px] font-semibold transition-colors flex items-center gap-1">
+                                        <i class="fa-solid fa-clock-rotate-left text-[10px]"></i> Riwayat
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="md:col-span-3 md:border-l md:border-slate-700/70 md:pl-4 space-y-1.5">
+                                <div class="flex items-center justify-between md:block">
+                                    <p class="text-[11px] text-slate-400">Total Belanja Stok</p>
+                                    <p id="posStockSpent" class="text-sm sm:text-base font-bold text-rose-400 tabular-nums">Rp&nbsp;0</p>
+                                </div>
+                                <div class="flex items-center justify-between md:block">
+                                    <p class="text-[11px] text-slate-400">Nilai Aset Stok (HPP)</p>
+                                    <p id="posInventoryValue" class="text-xs sm:text-sm font-semibold text-slate-200 tabular-nums">Rp&nbsp;0</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
                             <div class="flex items-center justify-between mb-1.5">
@@ -3069,6 +3170,13 @@ html.dark .bg-decoration-2 {
                         <input id="prodStock" type="number" min="0" required value="10" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl tabular-nums">
                     </div>
                 </div>
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/70 cursor-pointer">
+                    <input id="prodDeductCash" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded accent-emerald-600">
+                    <span class="text-[11px] leading-snug text-slate-700">
+                        <strong class="text-emerald-800 block">Potong dari Kas Realtime Kasir</strong>
+                        <span id="prodDeductCashHint" class="text-slate-500">Uang kas otomatis berkurang sebesar HPP × jumlah stok baru / tambahan.</span>
+                    </span>
+                </label>
                 <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold">Simpan Produk</button>
             </form>
         </div>
@@ -3213,6 +3321,8 @@ html.dark .bg-decoration-2 {
             products: [],
             posOrders: [],
             posCart: [],
+            posCapital: 0,
+            posCapitalLogs: [],
             todos: [],
             habits: [],
             activityLog: {}
@@ -3447,6 +3557,8 @@ html.dark .bg-decoration-2 {
                 products: [],
                 posOrders: [],
                 posCart: [],
+                posCapital: 0,
+                posCapitalLogs: [],
                 todos: [],
                 habits: [],
                 activityLog: {}
@@ -3454,10 +3566,11 @@ html.dark .bg-decoration-2 {
             const src = (raw && typeof raw === 'object') ? raw : {};
             const merged = Object.assign({}, base, src);
 
-            ['transactions', 'savings', 'budgets', 'investments', 'notes', 'products', 'posOrders', 'posCart', 'todos', 'habits']
+            ['transactions', 'savings', 'budgets', 'investments', 'notes', 'products', 'posOrders', 'posCart', 'posCapitalLogs', 'todos', 'habits']
                 .forEach((k) => {
                     if (!Array.isArray(merged[k])) merged[k] = [];
                 });
+            merged.posCapital = Number.isFinite(Number(merged.posCapital)) ? Number(merged.posCapital) : 0;
 
             if (!merged.activityLog || typeof merged.activityLog !== 'object' || Array.isArray(merged.activityLog)) {
                 merged.activityLog = {};
@@ -3467,10 +3580,10 @@ html.dark .bg-decoration-2 {
 
         function hasAnyStateData(s) {
             const clean = normalizeLoadedState(s);
-            const listKeys = ['transactions', 'savings', 'budgets', 'investments', 'notes', 'products', 'posOrders', 'todos', 'habits'];
+            const listKeys = ['transactions', 'savings', 'budgets', 'investments', 'notes', 'products', 'posOrders', 'posCapitalLogs', 'todos', 'habits'];
             const hasItems = listKeys.some((k) => clean[k].length > 0);
             const hasAct = Object.keys(clean.activityLog).length > 0;
-            return hasItems || hasAct;
+            return hasItems || hasAct || Number(clean.posCapital || 0) !== 0;
         }
 
         function getDeviceId() {
@@ -3692,10 +3805,14 @@ html.dark .bg-decoration-2 {
                         products: [],
                         posOrders: [],
                         posCart: [],
+                        posCapital: 0,
+                        posCapitalLogs: [],
                         todos: [],
                         habits: [],
                         activityLog: {}
                     }, parsed);
+                    if (!Array.isArray(state.posCapitalLogs)) state.posCapitalLogs = [];
+                    state.posCapital = Number.isFinite(Number(state.posCapital)) ? Number(state.posCapital) : 0;
                     if (!state.activityLog || typeof state.activityLog !== 'object') state.activityLog = {};
                 }
             } catch (e) {
@@ -4872,6 +4989,7 @@ html.dark .bg-decoration-2 {
 
             lastDashBalanceValue = balance;
             renderDashBalanceDisplay();
+            if (typeof renderPosCashStats === 'function') renderPosCashStats();
             document.getElementById('dashMonthIncome').textContent = formatRupiah(monthFinanceIncome);
             document.getElementById('dashMonthExpense').textContent = formatRupiah(monthExpense);
             document.getElementById('dashTotalAsset').textContent = formatRupiah(totalSavings + totalInvest);
@@ -6090,6 +6208,10 @@ html.dark .bg-decoration-2 {
                 document.getElementById('prodCost').value = p.cost || 0;
                 document.getElementById('prodPrice').value = p.price || 0;
                 document.getElementById('prodStock').value = p.stock || 0;
+                const dcEl = document.getElementById('prodDeductCash');
+                if (dcEl) dcEl.checked = true;
+                const dcHint = document.getElementById('prodDeductCashHint');
+                if (dcHint) dcHint.textContent = 'Jika stok ditambah, kas berkurang sebesar (selisih stok × HPP).';
             } else {
                 document.getElementById('productModalTitle').textContent = 'Tambah Produk';
                 document.getElementById('prodEditId').value = '';
@@ -6099,13 +6221,247 @@ html.dark .bg-decoration-2 {
                 document.getElementById('prodCost').value = 0;
                 document.getElementById('prodPrice').value = 0;
                 document.getElementById('prodStock').value = 10;
+                const dcEl = document.getElementById('prodDeductCash');
+                if (dcEl) dcEl.checked = true;
+                const dcHint = document.getElementById('prodDeductCashHint');
+                if (dcHint) dcHint.textContent = 'Uang kas otomatis berkurang sebesar HPP × jumlah stok awal.';
             }
             openModal('modalProduct');
+        }
+
+        function getPosCashStats() {
+            const totalCapital = Number(state.posCapital || 0);
+            const totalSalesRevenue = (state.posOrders || [])
+                .filter(o => o.status !== 'returned')
+                .reduce((s, o) => s + Number(o.total || 0), 0);
+            const logs = Array.isArray(state.posCapitalLogs) ? state.posCapitalLogs : [];
+            const totalStockSpent = logs
+                .filter(l => l.type === 'stock_buy')
+                .reduce((s, l) => s + Number(l.amount || 0), 0);
+            const totalCashWithdrawn = logs
+                .filter(l => l.type === 'cash_out')
+                .reduce((s, l) => s + Number(l.amount || 0), 0);
+            const inventoryValue = (state.products || [])
+                .reduce((s, p) => s + (Number(p.cost || 0) * Number(p.stock || 0)), 0);
+            const realtimeCash = totalCapital + totalSalesRevenue - totalStockSpent - totalCashWithdrawn;
+            return { totalCapital, totalSalesRevenue, totalStockSpent, totalCashWithdrawn, inventoryValue, realtimeCash };
+        }
+
+        function addPosCapitalLog(type, amount, extra = {}) {
+            if (!Array.isArray(state.posCapitalLogs)) state.posCapitalLogs = [];
+            const now = new Date();
+            const time = now.toTimeString().slice(0, 5);
+            state.posCapitalLogs.unshift({
+                id: 'pcl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                date: getTodayStr(),
+                time,
+                type,
+                amount: Number(amount || 0),
+                qty: extra.qty ? Number(extra.qty) : 0,
+                productName: extra.productName || '',
+                note: extra.note || ''
+            });
+            if (state.posCapitalLogs.length > 100) {
+                state.posCapitalLogs = state.posCapitalLogs.slice(0, 100);
+            }
+        }
+
+        function renderPosCashStats() {
+            const st = getPosCashStats();
+            const setTxt = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = formatRupiah(val);
+            };
+            setTxt('posRealtimeCash', st.realtimeCash);
+            setTxt('posCapitalAmount', st.totalCapital);
+            setTxt('posStockSpent', st.totalStockSpent);
+            setTxt('posCashWithdrawn', st.totalCashWithdrawn);
+            setTxt('posInventoryValue', st.inventoryValue);
+            setTxt('dashSalesRealtimeCash', st.realtimeCash);
+            setTxt('dashSalesCapital', st.totalCapital);
+            setTxt('dashSalesStockSpent', st.totalStockSpent);
+            setTxt('dashSalesCashWithdrawn', st.totalCashWithdrawn);
+            setTxt('dashSalesInventoryValue', st.inventoryValue);
+
+            ['posRealtimeCash', 'dashSalesRealtimeCash'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.toggle('text-rose-400', st.realtimeCash < 0);
+                el.classList.toggle('text-white', st.realtimeCash >= 0);
+            });
+        }
+
+        function setPosWithdrawPreset(pct) {
+            const st = getPosCashStats();
+            const inp = document.getElementById('posCapitalInputAmount');
+            if (!inp) return;
+            const avail = Math.max(0, Number(st.realtimeCash || 0));
+            const val = Math.round(avail * pct);
+            inp.value = val > 0 ? val : '';
+            inp.focus();
+        }
+
+        function openPosCapitalModal(mode) {
+            const isIn = mode === 'in';
+            const isCashOut = mode === 'cash_out';
+            const title = isIn ? 'Tambah Modal Kasir' : (isCashOut ? 'Tarik Kas / Uang Realtime (POS)' : 'Tarik Modal Kasir');
+            const btnLabel = isIn ? 'Tambahkan ke Kas' : (isCashOut ? 'Tarik dari Kas Realtime' : 'Tarik dari Modal');
+            const btnCls = isIn ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700';
+            const st = getPosCashStats();
+            const quickBtnsHtml = !isIn && st.realtimeCash > 0 ? `
+                <div class="flex items-center gap-1.5 mt-1.5">
+                    <button type="button" onclick="setPosWithdrawPreset(0.25)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10px] font-semibold text-slate-700">25%</button>
+                    <button type="button" onclick="setPosWithdrawPreset(0.5)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10px] font-semibold text-slate-700">50%</button>
+                    <button type="button" onclick="setPosWithdrawPreset(1)" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[10px] font-bold text-rose-700">Tarik Semua</button>
+                </div>
+            ` : '';
+            const sourceSelectHtml = !isIn ? `
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Sumber Penarikan</label>
+                    <select id="posWithdrawSource" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl">
+                        <option value="cash_out" ${isCashOut ? 'selected' : ''}>Kas / Uang Realtime (Modal tetap utuh)</option>
+                        <option value="out" ${!isCashOut ? 'selected' : ''}>Modal Usaha Kasir (Kurangi modal &amp; kas)</option>
+                    </select>
+                </div>
+                <label class="flex items-start gap-2 p-2.5 rounded-xl bg-blue-50/70 border border-blue-100 cursor-pointer">
+                    <input id="posWithdrawToFinance" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-blue-600">
+                    <span class="text-[11px] leading-snug text-slate-700">
+                        <strong class="text-blue-800 block">Catat ke Pemasukan Keuangan Pribadi</strong>
+                        <span class="text-slate-500">Opsional: otomatis menambah pemasukan di menu Transaksi.</span>
+                    </span>
+                </label>
+            ` : '';
+            showDynamicModal(`
+                <div class="p-5 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">${title}</h3>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Kas realtime saat ini: <strong class="text-slate-700">${formatRupiah(st.realtimeCash)}</strong></p>
+                        </div>
+                        <button type="button" onclick="closeDynamicModal()" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                    </div>
+                    <form onsubmit="executePosCapital(event, '${isIn ? 'in' : (isCashOut ? 'cash_out' : 'out')}')" class="space-y-3">
+                        ${sourceSelectHtml}
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal (Rp)</label>
+                            <input id="posCapitalInputAmount" type="number" min="1" required placeholder="500000" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl tabular-nums">
+                            ${quickBtnsHtml}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan (opsional)</label>
+                            <input id="posCapitalInputNote" type="text" placeholder="${isIn ? 'Modal awal / tambah modal kulakan' : 'Ambil uang kas / setor bank / ambil profit'}" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                        </div>
+                        <button type="submit" class="w-full py-2.5 ${btnCls} text-white rounded-xl text-sm font-bold">${btnLabel}</button>
+                    </form>
+                </div>
+            `);
+            setTimeout(() => {
+                const inp = document.getElementById('posCapitalInputAmount');
+                if (inp) inp.focus();
+            }, 50);
+        }
+
+        function executePosCapital(e, mode) {
+            e.preventDefault();
+            const amount = Number(document.getElementById('posCapitalInputAmount')?.value || 0);
+            const note = (document.getElementById('posCapitalInputNote')?.value || '').trim();
+            if (amount <= 0) return showToast('Nominal harus lebih dari 0', 'error');
+
+            const sourceSel = document.getElementById('posWithdrawSource');
+            const effectiveMode = (mode !== 'in' && sourceSel) ? sourceSel.value : mode;
+            const toFinance = Boolean(document.getElementById('posWithdrawToFinance')?.checked);
+
+            if (effectiveMode === 'in') {
+                state.posCapital = Number(state.posCapital || 0) + amount;
+                addPosCapitalLog('capital_in', amount, { note: note || 'Tambah modal usaha' });
+                showToast(`Modal kasir +${formatRupiah(amount)}`);
+            } else if (effectiveMode === 'cash_out') {
+                addPosCapitalLog('cash_out', amount, { note: note || 'Penarikan kas realtime POS' });
+                if (toFinance) {
+                    state.transactions.unshift({
+                        id: 'tx_' + Date.now(),
+                        type: 'income',
+                        amount,
+                        category: 'Penarikan Kas POS',
+                        date: getTodayStr(),
+                        note: note || 'Tarik uang realtime dari kasir POS',
+                        source: 'finance'
+                    });
+                    logActivity('finance', getTodayStr());
+                }
+                showToast(toFinance
+                    ? `Kas realtime ditarik ${formatRupiah(amount)} & dicatat ke Transaksi`
+                    : `Kas realtime ditarik ${formatRupiah(amount)}`);
+            } else {
+                state.posCapital = Number(state.posCapital || 0) - amount;
+                addPosCapitalLog('capital_out', amount, { note: note || 'Penarikan modal kasir' });
+                if (toFinance) {
+                    state.transactions.unshift({
+                        id: 'tx_' + Date.now(),
+                        type: 'income',
+                        amount,
+                        category: 'Penarikan Kas POS',
+                        date: getTodayStr(),
+                        note: note || 'Tarik modal dari kasir POS',
+                        source: 'finance'
+                    });
+                    logActivity('finance', getTodayStr());
+                }
+                showToast(toFinance
+                    ? `Modal kasir ditarik ${formatRupiah(amount)} & dicatat ke Transaksi`
+                    : `Modal kasir ditarik ${formatRupiah(amount)}`);
+            }
+            saveState();
+            renderPosCashStats();
+            if (toFinance) renderAll();
+            closeDynamicModal();
+        }
+
+        function openPosCapitalHistoryModal() {
+            const logs = Array.isArray(state.posCapitalLogs) ? state.posCapitalLogs : [];
+            const metaMap = {
+                capital_in: { label: 'Tambah Modal', cls: 'bg-emerald-50 text-emerald-700', sign: '+', amtCls: 'text-emerald-600' },
+                capital_out: { label: 'Tarik Modal', cls: 'bg-amber-50 text-amber-700', sign: '-', amtCls: 'text-amber-600' },
+                cash_out: { label: 'Tarik Kas POS', cls: 'bg-rose-50 text-rose-700', sign: '-', amtCls: 'text-rose-600' },
+                stock_buy: { label: 'Belanja Stok', cls: 'bg-rose-50 text-rose-700', sign: '-', amtCls: 'text-rose-600' },
+                sale: { label: 'Penjualan POS', cls: 'bg-blue-50 text-blue-700', sign: '+', amtCls: 'text-blue-600' },
+                return: { label: 'Retur POS', cls: 'bg-slate-100 text-slate-600', sign: '-', amtCls: 'text-slate-600' }
+            };
+            const rows = logs.length ? logs.map(l => {
+                const m = metaMap[l.type] || { label: l.type, cls: 'bg-slate-100 text-slate-600', sign: '', amtCls: 'text-slate-700' };
+                const desc = l.productName ? `${escapeHtml(l.productName)}${l.qty ? ' (+' + l.qty + ' pcs)' : ''}` : escapeHtml(l.note || '-');
+                return `
+                    <div class="flex items-center justify-between gap-3 py-2.5 border-b border-slate-100 last:border-0">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${m.cls}">${m.label}</span>
+                                <span class="text-[11px] text-slate-400">${escapeHtml(l.date || '')} ${escapeHtml(l.time || '')}</span>
+                            </div>
+                            <p class="text-xs font-medium text-slate-700 truncate mt-1">${desc}</p>
+                        </div>
+                        <p class="text-xs font-bold tabular-nums shrink-0 ${m.amtCls}">${m.sign}${formatRupiah(l.amount || 0)}</p>
+                    </div>
+                `;
+            }).join('') : `<p class="text-xs text-slate-400 text-center py-8">Belum ada riwayat arus kas &amp; modal kasir.</p>`;
+
+            showDynamicModal(`
+                <div class="p-5 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">Riwayat Kas &amp; Modal POS</h3>
+                            <p class="text-[11px] text-slate-400">Maksimal 100 aktivitas kas terakhir</p>
+                        </div>
+                        <button type="button" onclick="closeDynamicModal()" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                    </div>
+                    <div class="max-h-80 overflow-y-auto pr-1">${rows}</div>
+                </div>
+            `);
         }
 
         function handleSaveProduct(e) {
             e.preventDefault();
             const editId = document.getElementById('prodEditId').value;
+            const deductCash = document.getElementById('prodDeductCash') ? document.getElementById('prodDeductCash').checked : true;
             const obj = {
                 id: editId || ('prd_' + Date.now()),
                 sku: document.getElementById('prodSku').value.trim(),
@@ -6115,18 +6471,33 @@ html.dark .bg-decoration-2 {
                 price: Number(document.getElementById('prodPrice').value || 0),
                 stock: Number(document.getElementById('prodStock').value || 0)
             };
+            let spent = 0;
             if (editId) {
                 const idx = state.products.findIndex(x => x.id === editId);
-                if (idx !== -1) state.products[idx] = obj;
-                showToast('Produk diperbarui');
+                if (idx !== -1) {
+                    const oldStock = Number(state.products[idx].stock || 0);
+                    const addedQty = obj.stock - oldStock;
+                    state.products[idx] = obj;
+                    if (deductCash && addedQty > 0 && obj.cost > 0) {
+                        spent = addedQty * obj.cost;
+                        addPosCapitalLog('stock_buy', spent, { qty: addedQty, productName: obj.name, note: 'Tambah stok produk' });
+                    }
+                }
+                showToast(spent > 0 ? `Produk diperbarui • Kas -${formatRupiah(spent)}` : 'Produk diperbarui');
             } else {
                 state.products.unshift(obj);
-                showToast('Produk ditambahkan');
+                if (deductCash && obj.stock > 0 && obj.cost > 0) {
+                    spent = obj.stock * obj.cost;
+                    addPosCapitalLog('stock_buy', spent, { qty: obj.stock, productName: obj.name, note: 'Beli produk baru' });
+                }
+                showToast(spent > 0 ? `Produk ditambahkan • Kas -${formatRupiah(spent)}` : 'Produk ditambahkan');
             }
             saveState();
             closeModal('modalProduct');
             renderProducts();
             renderPosCatalog();
+            renderPosCashStats();
+            renderDashboard();
         }
 
         function deleteProduct(id) {
@@ -6134,19 +6505,29 @@ html.dark .bg-decoration-2 {
             saveState();
             renderProducts();
             renderPosCatalog();
+            renderPosCashStats();
             showToast('Produk dihapus');
         }
 
         function adjustProductStock(id, delta) {
             const p = state.products.find(x => x.id === id);
             if (!p) return;
-            p.stock = Math.max(0, Number(p.stock || 0) + delta);
+            const prev = Number(p.stock || 0);
+            p.stock = Math.max(0, prev + delta);
+            if (delta > 0 && Number(p.cost || 0) > 0) {
+                const spent = delta * Number(p.cost || 0);
+                addPosCapitalLog('stock_buy', spent, { qty: delta, productName: p.name, note: 'Tambah stok cepat' });
+                showToast(`Stok ${p.name} +${delta} • Kas -${formatRupiah(spent)}`);
+            }
             saveState();
             renderProducts();
             renderPosCatalog();
+            renderPosCashStats();
+            renderDashboard();
         }
 
         function renderProducts() {
+            renderPosCashStats();
             const tbody = document.getElementById('productsTableBody');
             if (!state.products.length) {
                 tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">Belum ada produk. Tambahkan atau impor produk.</td></tr>`;
@@ -6280,6 +6661,7 @@ html.dark .bg-decoration-2 {
                 status: 'completed'
             });
 
+            addPosCapitalLog('sale', total, { note: `Penjualan ${invoice} (${method})` });
             state.posCart = [];
             document.getElementById('posDiscount').value = 0;
             document.getElementById('posPaid').value = 0;
@@ -6298,6 +6680,7 @@ html.dark .bg-decoration-2 {
                 const p = state.products.find(x => x.id === it.productId);
                 if (p) p.stock = Number(p.stock || 0) + Number(it.qty || 0);
             });
+            addPosCapitalLog('return', Number(o.total || 0), { note: `Retur ${o.invoice}` });
             saveState();
             renderPos();
             renderDashboard();
@@ -6317,6 +6700,7 @@ html.dark .bg-decoration-2 {
             document.getElementById('posDashOrderCount').textContent = completed.length;
             document.getElementById('posDashReturnCount').textContent = `${returned.length} retur / batal`;
             document.getElementById('posDashLowStock').textContent = `${lowStock} Produk`;
+            renderPosCashStats();
 
             renderPosCatalog();
             renderPosCart();
@@ -6670,8 +7054,10 @@ html.dark .bg-decoration-2 {
                     const parsed = JSON.parse(ev.target.result);
                     state = Object.assign({
                         transactions: [], savings: [], budgets: [], investments: [], notes: [],
-                        products: [], posOrders: [], posCart: [], todos: [], habits: [], activityLog: {}
+                        products: [], posOrders: [], posCart: [], posCapital: 0, posCapitalLogs: [], todos: [], habits: [], activityLog: {}
                     }, parsed);
+                    if (!Array.isArray(state.posCapitalLogs)) state.posCapitalLogs = [];
+                    state.posCapital = Number.isFinite(Number(state.posCapital)) ? Number(state.posCapital) : 0;
                     if (!state.activityLog || typeof state.activityLog !== 'object') state.activityLog = {};
                     if (parsed.theme === 'dark' || parsed.theme === 'light') {
                         applyTheme(parsed.theme);
@@ -6963,7 +7349,7 @@ html.dark .bg-decoration-2 {
 
         function executeResetAll() {
             clearTimeout(cloudSyncTimer);
-            state = { transactions: [], savings: [], budgets: [], investments: [], notes: [], products: [], posOrders: [], posCart: [], todos: [], habits: [], activityLog: {} };
+            state = { transactions: [], savings: [], budgets: [], investments: [], notes: [], products: [], posOrders: [], posCart: [], posCapital: 0, posCapitalLogs: [], todos: [], habits: [], activityLog: {} };
             try {
                 if (typeof _originalSaveState === 'function') {
                     _originalSaveState();
